@@ -57,7 +57,8 @@ nav.tabs button.on{color:var(--pri);border-bottom-color:var(--pri)}
 #painel .tag{border-radius:6px;padding:1px 8px;background:#2a446f}
 #painel .tag.y{background:#6b5200;color:#ffe9a6}#painel .tag.r{background:#7a1f22;color:#ffd7d7}#painel .tag.g{background:#1f5a34;color:#c9f5d6}
 #painel .pn-mais{color:#9fb3d1;text-align:center;font-size:14px}
-#painel .pn-rod{padding:6px 24px;font-size:13px;color:#7f95b6;display:flex;gap:14px}
+#painel .pn-rod{padding:6px 24px;font-size:13px;color:#7f95b6;display:flex;gap:14px;align-items:center}
+#painel #pnEstacao.on{background:#1f5a34;color:#c9f5d6;border-color:#2f8a50}#painel #pnEstMsg{color:#a9c4ea}
 #painel button{font-size:14px}
 #painel .sp{flex:1}
 .chart-bars{width:100%;height:auto}
@@ -185,6 +186,36 @@ textarea{border:1px solid #cfd5df;border-radius:8px;padding:8px 10px;font:inheri
 .rp .ln span{white-space:nowrap}
 .rp .ln i{flex:1;border-bottom:1px solid #000;height:14px;font-style:normal}
 .rp .rod{margin-top:8px;font-size:9px;color:#444;display:flex;justify-content:space-between}
+@page cmd{size:A4 portrait;margin:10mm}
+.cmd{page:cmd;font:11px/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff;break-after:page}
+.cmd:last-child{break-after:auto}
+.cmd .c-h{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #000;padding-bottom:6px;gap:14px}
+.cmd .c-tit{font-size:20px;font-weight:800}.cmd .c-sub{font-size:10px;margin-top:3px}
+.cmd .c-via{display:inline-block;border:2px solid #000;padding:1px 8px;font-weight:800;margin-left:8px;font-size:13px;vertical-align:middle}
+.cmd .c-via.v2{background:#000;color:#fff}
+.cmd .c-nf{font-size:36px;font-weight:800;text-align:right;line-height:1}.cmd .c-nfl{font-size:9px;font-weight:700;text-align:right}
+.cmd .c-bar{text-align:center;margin:8px 0 0}.cmd .c-barlbl{text-align:center;font-size:10px;margin-bottom:6px}
+.cmd .c-prio{display:flex;gap:16px;align-items:center;justify-content:space-between;border:2px solid #000;padding:6px 10px;margin:6px 0 8px;font-size:14px;font-weight:700}
+.cmd .c-prio.sedex{background:#000;color:#fff}
+.cmd .c-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:8px;margin-bottom:8px}
+.cmd .c-box{border:1px solid #000;padding:6px 8px}
+.cmd .c-lbl{font-size:9px;font-weight:700;text-transform:uppercase;color:#333}
+.cmd .c-cli{font-size:15px;font-weight:800;margin:1px 0 2px}
+.cmd .c-kv{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #999;padding:2px 0}.cmd .c-kv:last-child{border:0}
+.cmd table{width:100%;border-collapse:collapse;margin-top:4px}
+.cmd th{background:#e8e8e8;font-size:9.5px;text-transform:uppercase;border:1px solid #000;padding:4px;text-align:left}
+.cmd td{border:1px solid #000;padding:6px 4px;vertical-align:middle}
+.cmd tr{break-inside:avoid}
+.cmd td.q{font-size:22px;font-weight:800;text-align:center;width:56px}
+.cmd td.ck{width:26px;text-align:center;font-size:18px}
+.cmd .c-desc{font-weight:700;font-size:12px}.cmd .c-mono{font-family:Consolas,monospace;font-size:10px}
+.cmd .c-curta{background:#000;color:#fff;padding:0 4px;font-weight:700}
+.cmd tfoot td{font-weight:800;background:#f2f2f2}
+.cmd .c-obs{border:2px dashed #000;padding:6px 8px;margin-top:8px;font-size:12px}
+.cmd .c-aviso{border:2px solid #000;padding:5px 8px;margin-top:8px;font-weight:700}
+.cmd .c-ass{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px;margin-top:18px}
+.cmd .c-ass div{border-top:1px solid #000;padding-top:2px;font-size:9px}
+.cmd .c-rod{margin-top:10px;font-size:9px;display:flex;justify-content:space-between;color:#333}
 .rp .canc{border:2px solid #b00;color:#b00;font-weight:700;padding:4px 8px;margin-bottom:8px;text-align:center;font-size:13px}
 </style>
 </head>
@@ -212,7 +243,7 @@ const FIREBASE_CONFIG = {
   appId: "1:000000000000:web:xxxxxxxx"
 };
 */
-const APP_VERSAO = "1.8.0 (2026-10-13)";
+const APP_VERSAO = "1.9.0 (2026-11-26)";
 </script>
 
 <!-- ============ LOGIN ============ -->
@@ -242,7 +273,7 @@ const APP_VERSAO = "1.8.0 (2026-10-13)";
     <div class="pn-col"><h2>Prontas p/ expedir <b id="pnN3">0</b></h2><div class="pn-lista" id="pnL3"></div></div>
     <div class="pn-col"><h2>Expedidas hoje <b id="pnN4">0</b></h2><div class="pn-lista" id="pnL4"></div></div>
   </div>
-  <div class="pn-rod"><span id="pnAtual">Conectando…</span><span class="sp"></span><button class="btn sec sm" id="pnSom">🔔 Ativar som</button><button class="btn sec sm" id="pnTela">Tela cheia</button><button class="btn sec sm" id="pnSair">Fechar painel</button></div>
+  <div class="pn-rod"><span id="pnAtual">Conectando…</span><span id="pnEstMsg"></span><span class="sp"></span><button class="btn sec sm" id="pnEstacao" title="Imprimir sozinho a comanda de separação de cada NF nova neste computador">🖨 Ligar estação de impressão</button><button class="btn sec sm" id="pnSom">🔔 Ativar som</button><button class="btn sec sm" id="pnTela">Tela cheia</button><button class="btn sec sm" id="pnSair">Fechar painel</button></div>
 </div>
 <input type="file" id="etqFile" accept="application/pdf,.pdf" class="hidden">
 
@@ -270,7 +301,7 @@ const APP_VERSAO = "1.8.0 (2026-10-13)";
       <div class="card">
         <h2>Conferência de embalagem (bipe item a item)</h2>
         <div class="scan-box">
-          <input id="embInput" type="text" autocomplete="off" placeholder="Bipe o DANFE para abrir a NF; depois bipe cada item">
+          <input id="embInput" type="text" autocomplete="off" placeholder="Bipe a COMANDA de separação (ou o DANFE) para abrir a NF; depois bipe cada item">
           <button class="btn sec hidden" id="embCancelar">Abandonar conferência</button>
         </div>
         <div class="feedback" id="embMsg"></div>
@@ -418,6 +449,8 @@ const APP_VERSAO = "1.8.0 (2026-10-13)";
           <label class="f">Liberar múltiplos para itens com quantidade acima de<input type="number" id="cfgLimMult" min="1" max="1000" style="width:120px"></label>
           <label class="f">Alertar validade menor que (dias)<input type="number" id="cfgDiasVal" min="0" max="3650" style="width:120px"></label>
           <label class="f">Horário limite da coleta (painel)<input type="time" id="cfgColeta" style="width:120px"></label>
+          <label class="f">Painel: NF SEDEX parada após (min)<input type="number" id="cfgAlSedex" min="5" max="1440" style="width:120px"></label>
+          <label class="f">Painel: demais NFs paradas após (min)<input type="number" id="cfgAlOutras" min="5" max="1440" style="width:120px"></label>
           <button class="btn" id="btnParamEmb">Salvar parâmetros</button>
         </div>
       </div>
@@ -521,6 +554,7 @@ function parseNFe(texto,arquivo=''){
   let vol=0,esp=[],pesoB=0,temVol=false;
   if(transp){for(const v of transp.children){if(v.localName!=='vol')continue;temVol=true;vol+=nInt(tx(v,'qVol'));const e=tx(v,'esp');if(e&&!esp.includes(e))esp.push(e);pesoB+=parseFloat(tx(v,'pesoB')||0)||0;}}
   const cStat=tx(prot,'cStat');
+  const obs=(txf(filho(inf,'infAdic'),'infCpl')||'').replace(/\s+/g,' ').trim();const xPed=txf(filho(inf,'compra'),'xPed');
   const modFrete=tx(transp,'modFrete');
   const itens=[];const eanOf=v=>{v=onlyDig(v);return gtinValido(v)?v:'';};
   for(const det of inf.children){if(det.localName!=='det')continue;const pr=filho(det,'prod');if(!pr)continue;
@@ -538,6 +572,7 @@ function parseNFe(texto,arquivo=''){
     itens, volumes:vol, temVolume:temVol, especie:esp.join(', '), pesoBruto:Math.round(pesoB*1000)/1000,
     valor:parseFloat(tx(el1(inf,'ICMSTot'),'vNF')||0)||0,
     autorizada:(cStat==='100'||cStat==='150'), protocolo:tx(prot,'nProt'), cStat,
+    obs:obs.slice(0,2000), pedido:xPed||((obs.match(/\bPED[-\s]?\d+/i)||[])[0]||''),
     arquivo, importadoMs:Date.now()
   };
 }
@@ -567,6 +602,8 @@ const LocalDB={
   async getProdutos(ids){const m=LS.get('rnfe_prods',{}),o={};ids.forEach(i=>{if(m[i])o[i]=m[i];});return o;},
   async salvarEtiqueta(ch,resumo,pdfB64){const e=LS.get('rnfe_etq',{});e[ch]={chave:ch,pdfB64,...resumo};if(!LS.set('rnfe_etq',e))throw new Error('armazenamento cheio');const n=LS.get('rnfe_notas',{});if(n[ch]){n[ch].etiqueta=resumo;LS.set('rnfe_notas',n);}},
   async getEtiquetaPdf(ch){const e=LS.get('rnfe_etq',{})[ch];return e?e.pdfB64:null;},
+  async reservarComanda(ch,info){const n=LS.get('rnfe_notas',{});if(!n[ch]||n[ch].comanda)return false;n[ch].comanda={vias:1,primeiraMs:info.ms,por:info.nome,porUid:info.uid,ultimaMs:info.ms,reimpressoes:[]};LS.set('rnfe_notas',n);return true;},
+  async reimprimirComanda(ch,info){const n=LS.get('rnfe_notas',{});if(!n[ch])throw new Error('NF não encontrada');const c=novaViaComanda(n[ch].comanda,info);n[ch].comanda=c;LS.set('rnfe_notas',n);return c.vias;},
   async marcarEmConferencia(ch,v){const n=LS.get('rnfe_notas',{});if(n[ch]){n[ch].emConferencia=v;LS.set('rnfe_notas',n);}},
   async excluirNota(ch){const n=LS.get('rnfe_notas',{});delete n[ch];LS.set('rnfe_notas',n);const e=LS.get('rnfe_etq',{});delete e[ch];LS.set('rnfe_etq',e);},
   async contarBase(){return {notas:Object.keys(LS.get('rnfe_notas',{})).length,etiquetas:Object.keys(LS.get('rnfe_etq',{})).length,conferencias:Object.keys(LS.get('rnfe_confs',{})).length,conf_ocorrencias:LS.get('rnfe_ocor',[]).length,romaneios:LS.get('rnfe_roms',[]).length,contadores:LS.get('rnfe_seq',0)?1:0};},
@@ -623,6 +660,8 @@ const FireDB={
   async registrarOcorrencia(o){await fdb.collection('conf_ocorrencias').add(o);},
   async salvarEtiqueta(ch,resumo,pdfB64){const b=fdb.batch();b.set(fdb.collection('etiquetas').doc(ch),{chave:ch,pdfB64,...resumo});b.update(fdb.collection('notas').doc(ch),{etiqueta:resumo});await b.commit();},
   async getEtiquetaPdf(ch){const s=await fdb.collection('etiquetas').doc(ch).get();return s.exists?s.data().pdfB64:null;},
+  async reservarComanda(ch,info){const ref=fdb.collection('notas').doc(ch);return fdb.runTransaction(async t=>{const d=await t.get(ref);if(!d.exists||d.data().comanda)return false;t.update(ref,{comanda:{vias:1,primeiraMs:info.ms,por:info.nome,porUid:info.uid,ultimaMs:info.ms,reimpressoes:[]}});return true;});},
+  async reimprimirComanda(ch,info){const ref=fdb.collection('notas').doc(ch);return fdb.runTransaction(async t=>{const d=await t.get(ref);if(!d.exists)throw new Error('NF não encontrada');const c=novaViaComanda(d.data().comanda,info);t.update(ref,{comanda:c});return c.vias;});},
   async marcarEmConferencia(ch,v){await fdb.collection('notas').doc(ch).update({emConferencia:v});},
   async excluirNota(ch){const b=fdb.batch();b.delete(fdb.collection('etiquetas').doc(ch));b.delete(fdb.collection('notas').doc(ch));await b.commit();},
   async contarBase(){const o={};for(const c of BASE_COLS){const q=await fdb.collection(c).get();o[c]=q.size;}return o;},
@@ -959,12 +998,12 @@ async function listarBase(){
     area.innerHTML=`<table class="t"><thead><tr><th>NF</th><th>Emissão</th><th>Cliente</th><th>Cidade/UF</th><th>Transportadora</th><th class="num">Vol.</th><th>Etiqueta de envio</th><th>Embalagem</th><th>Situação</th>${isGestor()?'<th></th>':''}</tr></thead><tbody>
     ${a.map(n=>`<tr><td><b>${esc(n.numero)}</b> <span class="small muted">s.${esc(n.serie)}</span></td><td>${fmtData(n.dataEmissao)}</td><td>${esc(n.cliente.nome)}</td><td>${esc(cidadeUf(n.endereco))}</td><td>${esc(transpNome(n.transportadora))}</td><td class="num">${+n.volumes||0}</td>
       <td>${celEtiqueta(n)}</td>
-      <td>${n.conferida?`<span class="pill ok" title="${esc(n.conferidoPor||'')} · ${n.conferenciaMs?fmtDataHora(n.conferenciaMs):''}">Conferida</span> <button class="btn sec sm" data-etq="${esc(n.chave)}">Etiquetas</button>`:(Array.isArray(n.itens)?'<span class="pill warn">Não conferida</span>':'<span class="pill">Reimportar XML</span>')}</td>
+      <td>${n.conferida?`<span class="pill ok" title="${esc(n.conferidoPor||'')} · ${n.conferenciaMs?fmtDataHora(n.conferenciaMs):''}">Conferida</span> <button class="btn sec sm" data-etq="${esc(n.chave)}">Etiquetas</button>`:(Array.isArray(n.itens)?`<span class="pill warn">Não conferida</span> ${n.romaneioId?'':celComanda(n)}`:'<span class="pill">Reimportar XML</span>')}</td>
       <td>${n.romaneioId?`<span class="pill ok">Romaneio Nº ${pad(n.romaneioNumero)}</span>`:'<span class="pill">Disponível</span>'} ${n.autorizada?'':'<span class="pill warn">sem protocolo</span>'}</td>${isGestor()?`<td><button class="btn sec sm" data-excluir="${esc(n.chave)}" title="${n.romaneioId?'Está em romaneio: cancele o romaneio no Histórico antes':'Excluir esta NF da base'}" ${n.romaneioId&&!isSuperGestor()?'disabled':''}>🗑</button></td>`:''}</tr>`).join('')}</tbody></table>
     <p class="muted small">${a.length} nota(s) exibida(s)${a.length>=300?' (as mais recentes; use a busca para encontrar outras)':''}.</p>`;
   }catch(e){area.innerHTML=`<div class="feedback err" style="display:block">Erro: ${esc(e.message)}</div>`;}
 }
-$('#baseList').addEventListener('click',e=>{const b=e.target.closest('button[data-etq]');if(b)return reimprimirEtiquetas(b.dataset.etq);const a=e.target.closest('button[data-anexar]');if(a)return escolherEtiqueta(a.dataset.anexar);const v=e.target.closest('button[data-veretq]');if(v)return verEtiqueta(v.dataset.veretq);const x=e.target.closest('button[data-excluir]');if(x)return excluirNota(x.dataset.excluir);});
+$('#baseList').addEventListener('click',e=>{const b=e.target.closest('button[data-etq]');if(b)return reimprimirEtiquetas(b.dataset.etq);const a=e.target.closest('button[data-anexar]');if(a)return escolherEtiqueta(a.dataset.anexar);const v=e.target.closest('button[data-veretq]');if(v)return verEtiqueta(v.dataset.veretq);const x=e.target.closest('button[data-excluir]');if(x)return excluirNota(x.dataset.excluir);const c=e.target.closest('button[data-comanda]');if(c)return comandaManual(c.dataset.comanda);});
 $('#btnBaseBuscar').onclick=listarBase;$('#baseBusca').addEventListener('keydown',e=>{if(e.key==='Enter')listarBase();});
 
 /* ================= PERÍODOS ================= */
@@ -1227,7 +1266,7 @@ $('#usrPrev').addEventListener('click',async e=>{if(e.target.id!=='btnUsrCad'||!
   const lista=PREVIA.filter(x=>!x.erro);e.target.disabled=true;await cadastrarUsuarios(lista);$('#usrColar').value='';$('#usrPrev').innerHTML='';PREVIA=[];});
 
 /* ================= EMBALAGEM: conferência item a item ================= */
-const PARAM_EMB_PADRAO={limiteMultiplos:10,diasValidade:180,horaColeta:'16:00'};
+const PARAM_EMB_PADRAO={limiteMultiplos:10,diasValidade:180,horaColeta:'16:00',alertaSedexMin:30,alertaOutrasMin:60};
 let PARAM_EMB={...PARAM_EMB_PADRAO};
 async function carregarParamEmb(){try{const p=await DB.getParamEmb();if(p)PARAM_EMB={...PARAM_EMB_PADRAO,...p};}catch(e){console.warn('param emb',e);}}
 // GTIN: aceita 8/12/13/14 dígitos com dígito verificador válido; normaliza para 14 dígitos
@@ -1271,7 +1310,7 @@ async function embAbrir(ch){
 function embTotais(){const t=EMB.linhas.reduce((a,l)=>a+l.qtd,0),r=EMB.linhas.reduce((a,l)=>a+l.lido,0);return {t,r};}
 function renderEmb(){
   const area=$('#embArea');
-  if(!EMB){area.innerHTML=`<div class="empty">Bipe o código de barras do DANFE (ou o QR code) para abrir a NF e começar a conferência.</div>`;$('#embCancelar').classList.add('hidden');return;}
+  if(!EMB){area.innerHTML=`<div class="empty">Bipe o código de barras da <b>comanda de separação</b> (ou do DANFE) para abrir a NF e começar a conferência.</div>`;$('#embCancelar').classList.add('hidden');return;}
   $('#embCancelar').classList.remove('hidden');
   const n=EMB.nota,{t,r}=embTotais(),pct=t?Math.round(r/t*100):0,atual=EMB.linhas.find(l=>l.id===EMB.atual);
   const lim=PARAM_EMB.limiteMultiplos;
@@ -1327,7 +1366,7 @@ async function embScan(raw){
         if(!ok)return focarEmb();await registrarOcorrencia('abandono');DB.marcarEmConferencia(EMB.nota.chave,null).catch(()=>{});EMB=null;}
       if(EMB&&EMB.nota.chave===ch){embMsg('Esta NF já está aberta. Bipe os itens.','warn');return;}
       return await embAbrir(ch);}
-    if(!EMB){bip(false);return embMsg('Bipe primeiro o DANFE para abrir a NF.','err');}
+    if(!EMB){bip(false);return embMsg('Bipe primeiro a comanda de separação (ou o DANFE) para abrir a NF.','err');}
     const g=onlyDig(cod);const agora=Date.now();
     if(g===embUltLeitura.g&&agora-embUltLeitura.t<EMB_JANELA_DUPLA){embUltLeitura.t=agora;EMB.duplas=(EMB.duplas||0)+1;
       return embMsg(`Leitura repetida ignorada (código ${esc(g)} chegou 2 vezes em menos de ${EMB_JANELA_DUPLA/1000}s — a pistola leu em dobro). Se eram 2 caixas, bipe a próxima com calma.`,'warn');}
@@ -1405,19 +1444,22 @@ async function chamarOmie(rota,corpo){const base=String(INTEGR.omieUrl||'').repl
   const tk=fauth&&fauth.currentUser?await fauth.currentUser.getIdToken():'';
   const r=await fetch(base+rota,{method:corpo?'POST':'GET',headers:{'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:corpo?JSON.stringify(corpo):undefined});
   let d={};try{d=await r.json();}catch(e){}if(!r.ok)throw new Error(d.erro||('erro '+r.status));return d;}
+// busca NFs do período no Omie e importa as que ainda não estão na base (usada pelo botão e pela estação de impressão)
+async function buscarOmie(de,ate,aviso=()=>{}){
+  const {notas=[]}=await chamarOmie('/listar',{desde:de,ate});
+  const novas=[];for(let i=0;i<notas.length;i+=20){const lote=notas.slice(i,i+20);const ex=await Promise.all(lote.map(n=>n.chave?DB.getNota(n.chave).catch(()=>null):null));lote.forEach((n,k)=>{if(!ex[k])novas.push(n);});}
+  const files=[],falhas=[];
+  for(let i=0;i<novas.length;i+=40){aviso(`Baixando XMLs… ${Math.min(i+40,novas.length)}/${novas.length}`);
+    const {xmls=[]}=await chamarOmie('/xml',{ids:novas.slice(i,i+40).map(n=>n.id)});
+    xmls.forEach(x=>{const n=novas.find(y=>String(y.id)===String(x.id))||{};if(x.xml)files.push(new File([x.xml],`NFe${n.chave||x.id}.xml`,{type:'text/xml'}));else falhas.push(`NF ${n.numero||x.id}: ${x.erro||'sem XML'}`);});}
+  if(files.length)await importarArquivos(files);
+  return {total:notas.length,naBase:notas.length-novas.length,baixadas:files.length,falhas};}
 $('#btnOmie').onclick=async()=>{const msg=$('#omieMsg'),btn=$('#btnOmie');const de=$('#omieDe').value,ate=$('#omieAte').value;
   if(!de||!ate||de>ate)return toast('Escolha um período válido.','erro');
   if((Date.parse(ate)-Date.parse(de))/864e5>62)return toast('Período máximo de 62 dias por busca.','erro');
   btn.disabled=true;msg.textContent='Consultando o Omie…';
-  try{const {notas=[]}=await chamarOmie('/listar',{desde:de,ate});
-    const novas=[];for(let i=0;i<notas.length;i+=20){const lote=notas.slice(i,i+20);const ex=await Promise.all(lote.map(n=>n.chave?DB.getNota(n.chave).catch(()=>null):null));lote.forEach((n,k)=>{if(!ex[k])novas.push(n);});}
-    if(!novas.length){msg.innerHTML=`<span class="pill ok">Tudo em dia</span> ${notas.length} NF-e no Omie no período — todas já estão na base.`;return;}
-    const files=[],falhas=[];
-    for(let i=0;i<novas.length;i+=40){msg.textContent=`Baixando XMLs… ${Math.min(i+40,novas.length)}/${novas.length}`;
-      const {xmls=[]}=await chamarOmie('/xml',{ids:novas.slice(i,i+40).map(n=>n.id)});
-      xmls.forEach(x=>{const n=novas.find(y=>String(y.id)===String(x.id))||{};if(x.xml)files.push(new File([x.xml],`NFe${n.chave||x.id}.xml`,{type:'text/xml'}));else falhas.push(`NF ${n.numero||x.id}: ${x.erro||'sem XML'}`);});}
-    msg.innerHTML=`${notas.length} NF-e no Omie · ${notas.length-novas.length} já na base · ${files.length} baixada(s)${falhas.length?` · <b>${falhas.length} com problema</b>: ${esc(falhas.slice(0,5).join('; '))}`:''}`;
-    if(files.length)await importarArquivos(files);
+  try{const r=await buscarOmie(de,ate,t=>{msg.textContent=t;});
+    msg.innerHTML=!r.baixadas&&!r.falhas.length?`<span class="pill ok">Tudo em dia</span> ${r.total} NF-e no Omie no período — todas já estão na base.`:`${r.total} NF-e no Omie · ${r.naBase} já na base · ${r.baixadas} baixada(s)${r.falhas.length?` · <b>${r.falhas.length} com problema</b>: ${esc(r.falhas.slice(0,5).join('; '))}`:''}`;
   }catch(e){msg.innerHTML=`<span class="pill warn">Não foi possível buscar</span> ${esc(e.message)}`;}
   finally{btn.disabled=false;}};
 $('#btnOmieSalvar').onclick=async()=>{if(!isGestor())return;const u=$('#cfgOmieUrl').value.trim().replace(/\/+$/,'');
@@ -1498,18 +1540,44 @@ let PN={desliga:null,vistos:null,som:false,ctx:null,dados:[],relogio:null};
 $('#btnPainel').onclick=()=>window.open(location.pathname+'?painel=1','_blank');
 function abrirPainel(){$('#painel').classList.remove('hidden');document.title='Painel · Romaneio NF-e';
   const desde=Date.now()-7*864e5;
-  const on=d=>{PN.dados=d;renderPainel();$('#pnAtual').textContent='Atualizado '+new Date().toLocaleTimeString('pt-BR');};
+  const on=d=>{PN.dados=d;renderPainel();$('#pnAtual').textContent='Atualizado '+new Date().toLocaleTimeString('pt-BR');estacaoCiclo();};
   PN.desliga=DB.observarNotas(desde,on,e=>{$('#pnAtual').textContent='Sem conexão: '+traduzErro(e);});
+  renderEstacao();clearInterval(PN.estTimer);PN.estTimer=setInterval(estacaoCiclo,30000);
   PN.relogio=setInterval(()=>{$('#pnRelogio').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});renderPainel(true);},30000);
   $('#pnRelogio').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
-$('#pnSair').onclick=()=>{if(PN.desliga)PN.desliga();clearInterval(PN.relogio);$('#painel').classList.add('hidden');history.replaceState(null,'',location.pathname);};
+$('#pnSair').onclick=()=>{if(PN.desliga)PN.desliga();clearInterval(PN.relogio);clearInterval(PN.estTimer);$('#painel').classList.add('hidden');history.replaceState(null,'',location.pathname);};
 $('#pnTela').onclick=()=>{const el=document.documentElement;document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
 $('#pnSom').onclick=()=>{PN.som=!PN.som;if(PN.som){try{PN.ctx=PN.ctx||new (window.AudioContext||window.webkitAudioContext)();PN.ctx.resume();beepPainel();}catch(e){}}$('#pnSom').textContent=PN.som?'🔔 Som ligado':'🔕 Ativar som';};
+/* ---- Estação de impressão: este computador busca as NFs no Omie e imprime a comanda de cada NF nova ---- */
+const EST_KEY='rnfe_estacao',EST_OMIE_MS=3*60000;PN.est={ocupado:false,ultBusca:0,omie:'',ult:''};
+function estacao(){try{return JSON.parse(localStorage.getItem(EST_KEY)||'null');}catch(e){return null;}}
+function setEstacao(v){try{v?localStorage.setItem(EST_KEY,JSON.stringify(v)):localStorage.removeItem(EST_KEY);}catch(e){}}
+function renderEstacao(){const e=estacao(),b=$('#pnEstacao');if(!b)return;b.textContent=e?'🖨 Estação ligada':'🖨 Ligar estação de impressão';b.classList.toggle('on',!!e);
+  $('#pnEstMsg').textContent=e?[PN.est.omie,PN.est.ult].filter(Boolean).join(' · ')||'Estação aguardando NFs novas…':'';}
+$('#pnEstacao').onclick=async()=>{
+  if(estacao()){const ok=await dialogo({titulo:'Desligar a estação de impressão?',html:'<p>Este computador deixa de imprimir as comandas sozinho.</p>',botoes:[{txt:'Cancelar',val:false,cls:'sec'},{txt:'Desligar',val:true,cls:'danger'}]});if(!ok)return;setEstacao(null);renderEstacao();return;}
+  const omie=MODO_FIREBASE&&/^https:\/\//.test(INTEGR.omieUrl||'');
+  const ok=await dialogo({titulo:'Ligar a estação de impressão neste computador?',html:`<p>Este computador passa a <b>imprimir sozinho a comanda de separação (A4)</b> de cada NF nova${omie?' e a <b>buscar as NFs autorizadas no Omie a cada 3 minutos</b>':''}.</p>
+    <ul><li>Deixe este painel aberto o dia todo (pode ser na TV).</li><li>Para imprimir sem a janela de confirmação, abra o Chrome com a opção <b>--kiosk-printing</b> (veja o guia).</li><li>As NFs que já estão na base agora <b>não</b> são impressas: só as que chegarem daqui para frente.</li>${omie?'':'<li>A busca automática no Omie fica desligada até a ponte ser configurada; a comanda sai quando o faturamento importar o XML.</li>'}</ul>`,botoes:[{txt:'Cancelar',val:false,cls:'sec'},{txt:'Ligar estação',val:true}]});
+  if(!ok)return;setEstacao({ativoMs:Date.now(),por:USER.nome});PN.est.ultBusca=0;renderEstacao();estacaoCiclo();};
+async function estacaoCiclo(){const e=estacao();if(!e||PN.est.ocupado||!USER)return;PN.est.ocupado=true;
+  try{
+    if(MODO_FIREBASE&&/^https:\/\//.test(INTEGR.omieUrl||'')&&Date.now()-PN.est.ultBusca>=EST_OMIE_MS){PN.est.ultBusca=Date.now();
+      try{const r=await buscarOmie(isoHoje(new Date(Date.now()-864e5)),isoHoje());PN.est.omie=`Omie ${fmtHora(Date.now())}: ${r.baixadas} NF(s) nova(s)${r.falhas.length?' · '+r.falhas.length+' com problema':''}`;}
+      catch(er){PN.est.omie='Omie: '+er.message;}}
+    const prio=n=>envioDe(n).tipo==='correios'?0:1;
+    const pend=(PN.dados||[]).filter(n=>!n.comanda&&!n.conferida&&!n.romaneioId&&n.autorizada!==false&&Array.isArray(n.itens)&&n.itens.length&&(n.importadoMs||0)>=e.ativoMs)
+      .sort((a,b)=>prio(a)-prio(b)||(a.importadoMs||0)-(b.importadoMs||0));
+    if(pend.length){const f=await imprimirComandas(pend.map(n=>n.chave),{auto:true});if(f.length)PN.est.ult=`Comanda NF ${f.join(', ')} impressa às ${fmtHora(Date.now())}`;}
+  }catch(er){console.warn('estação',er);PN.est.ult='Erro: '+er.message;}
+  finally{PN.est.ocupado=false;renderEstacao();}}
 function beepPainel(){if(!PN.som||!PN.ctx)return;const c=PN.ctx;[0,0.25].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=i?1180:880;g.gain.setValueAtTime(0.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(0.4,c.currentTime+t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t+0.22);o.connect(g).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+0.25);});}
 function minDesde(ms){return Math.max(0,Math.round((Date.now()-ms)/60000));}
 function fmtMin(m){if(m==null||isNaN(m))return '—';return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');}
 function inicioHoje(){const d=new Date();d.setHours(0,0,0,0);return d.getTime();}
 const PN_CONF_VELHA=90; // min: conferência aberta há mais tempo que isso é considerada esquecida
+function limiteParada(n){return envioDe(n).tipo==='correios'?(+PARAM_EMB.alertaSedexMin||30):(+PARAM_EMB.alertaOutrasMin||60);}
+function parada(n){return etapaNota(n)===1&&minDesde(n.importadoMs||Date.now())>=limiteParada(n);}
 function etapaNota(n){if(n.romaneioId)return 4;if(n.conferida)return 3;if(n.emConferencia&&minDesde(n.emConferencia.ms)<PN_CONF_VELHA)return 2;return 1;}
 function renderPainel(soTempo){const hoje=inicioHoje(),A=PN.dados||[];
   const novas=[];if(PN.vistos){A.forEach(n=>{if(!PN.vistos.has(n.chave))novas.push(n.chave);});}PN.vistos=new Set(A.map(n=>n.chave));
@@ -1521,14 +1589,14 @@ function renderPainel(soTempo){const hoje=inicioHoje(),A=PN.dados||[];
   col[3].sort((a,b)=>prio(a)-prio(b)||(a.conferenciaMs||0)-(b.conferenciaMs||0));col[4].sort((a,b)=>(b.expedidoMs||0)-(a.expedidoMs||0));
   const card=(n,e)=>{const ev=envioDe(n),semEtq=ev.exige&&!n.etiqueta,nova=PN.novas&&PN.novas.has(n.chave)&&Date.now()-PN.novas.get(n.chave)<15000;
     const t=e===1?`há ${fmtMin(minDesde(n.importadoMs||Date.now()))}`:e===2?`${esc(n.emConferencia.nome||'')} · ${fmtMin(minDesde(n.emConferencia.ms))}`:e===3?`conferida há ${fmtMin(minDesde(n.conferenciaMs||Date.now()))}`:`Rom. ${pad(n.romaneioNumero)} · ${new Date(n.expedidoMs).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
-    const tags=[ev.tipo==='correios'?'<span class="tag y">SEDEX</span>':ev.tipo==='transportadora'?`<span class="tag">${esc(transpNome(n.transportadora).split(' ')[0])}</span>`:'',semEtq&&e<4?'<span class="tag r">SEM ETIQUETA</span>':'',`<span class="tag">${+n.volumes||0} vol.</span>`,e===1&&minDesde(n.importadoMs||Date.now())>240?'<span class="tag r">PARADA</span>':''].join('');
-    return `<div class="pn-card ${ev.tipo==='correios'?'sedex':''} ${semEtq&&e<4?'pend':''} ${nova?'novo':''}"><div class="l1"><span>NF ${esc(n.numero)}</span><span style="font-weight:500;font-size:15px">${t}</span></div><div class="l2">${esc(n.cliente.nome)} · ${esc(cidadeUf(n.endereco))}</div><div class="l3">${tags}</div></div>`;};
+    const tags=[ev.tipo==='correios'?'<span class="tag y">SEDEX</span>':ev.tipo==='transportadora'?`<span class="tag">${esc(transpNome(n.transportadora).split(' ')[0])}</span>`:'',semEtq&&e<4?'<span class="tag r">SEM ETIQUETA</span>':'',`<span class="tag">${+n.volumes||0} vol.</span>`,e===1?(n.comanda?'<span class="tag g">🖨 comanda</span>':'<span class="tag">sem comanda</span>'):'',e===1&&parada(n)?'<span class="tag r">PARADA</span>':''].join('');
+    return `<div class="pn-card ${ev.tipo==='correios'?'sedex':''} ${(semEtq&&e<4)||(e===1&&parada(n))?'pend':''} ${nova?'novo':''}"><div class="l1"><span>NF ${esc(n.numero)}</span><span style="font-weight:500;font-size:15px">${t}</span></div><div class="l2">${esc(n.cliente.nome)} · ${esc(cidadeUf(n.endereco))}</div><div class="l3">${tags}</div></div>`;};
   const MAX=7;[1,2,3,4].forEach(k=>{const l=col[k];$('#pnN'+k).textContent=l.length;$('#pnL'+k).innerHTML=l.slice(0,MAX).map(n=>card(n,k)).join('')+(l.length>MAX?`<div class="pn-mais">+ ${l.length-MAX} NF(s)</div>`:'')||'<div class="pn-mais">—</div>';});
   const fatH=A.filter(n=>(n.importadoMs||0)>=hoje),confH=A.filter(n=>(n.conferenciaMs||0)>=hoje),expH=A.filter(n=>(n.expedidoMs||0)>=hoje);
   $('#pnKFat').textContent=fatH.length;$('#pnKConf').textContent=confH.length;$('#pnKExp').textContent=expH.length;
   const tot=expH.filter(n=>n.importadoMs).map(n=>(n.expedidoMs-n.importadoMs)/60000);$('#pnKMed').textContent=tot.length?Math.round(tot.reduce((a,b)=>a+b,0)/tot.length):'—';
   const al=[];const semE=A.filter(n=>etapaNota(n)<4&&envioDe(n).exige&&!n.etiqueta);if(semE.length)al.push(`${semE.length} NF(s) sem etiqueta de envio: ${semE.slice(0,6).map(n=>n.numero).join(', ')}`);
-  const par=col[1].filter(n=>minDesde(n.importadoMs||Date.now())>240);if(par.length)al.push(`${par.length} NF(s) faturadas há mais de 4h sem conferência`);
+  const par=col[1].filter(parada);if(par.length)al.push(`${par.length} NF(s) faturada(s) parada(s) sem conferência (SEDEX > ${PARAM_EMB.alertaSedexMin} min · demais > ${PARAM_EMB.alertaOutrasMin} min): ${par.slice(0,6).map(n=>n.numero).join(', ')}`);
   const esq=A.filter(n=>n.emConferencia&&!n.conferida&&minDesde(n.emConferencia.ms)>=PN_CONF_VELHA);if(esq.length)al.push(`${esq.length} conferência(s) aberta(s) e esquecida(s): ${esq.map(n=>n.numero).join(', ')}`);
   $('#pnAlertas').innerHTML=al.map(x=>`<span>⚠ ${esc(x)}</span>`).join('');
   const hc=PARAM_EMB.horaColeta;const el=$('#pnColeta');
@@ -1567,11 +1635,13 @@ async function csvTempos(){if(!RELT)await gerarRelTempos();if(!RELT)return;const
     RELT.L.map(r=>[r.n.numero,r.n.serie,r.n.cliente.nome,envioDe(r.n).tipo==='correios'?'SEDEX':transpNome(r.n.transportadora),iso(r.fat),iso(r.ci),iso(r.cf),iso(r.ex),r.espera??'',r.conf??'',r.aguardExp??'',r.total??'',r.op,"'"+r.n.chave]));}
 
 /* ================= CONFIGURAÇÕES: parâmetros e produtos ================= */
-function renderCfgEmb(){if(!isGestor())return;$('#cfgLimMult').value=PARAM_EMB.limiteMultiplos;$('#cfgDiasVal').value=PARAM_EMB.diasValidade;$('#cfgColeta').value=PARAM_EMB.horaColeta||'';contarProdutos();}
+function renderCfgEmb(){if(!isGestor())return;$('#cfgLimMult').value=PARAM_EMB.limiteMultiplos;$('#cfgDiasVal').value=PARAM_EMB.diasValidade;$('#cfgColeta').value=PARAM_EMB.horaColeta||'';$('#cfgAlSedex').value=PARAM_EMB.alertaSedexMin;$('#cfgAlOutras').value=PARAM_EMB.alertaOutrasMin;contarProdutos();}
 async function contarProdutos(){try{const n=await DB.contarProdutos();$('#prodInfo').textContent=`${n} produto(s) com código de barras cadastrado.`;}catch(e){$('#prodInfo').textContent='';}}
 $('#btnParamEmb').onclick=async()=>{if(!isGestor())return;const lim=Math.floor(+$('#cfgLimMult').value),dias=Math.floor(+$('#cfgDiasVal').value);
   if(!(lim>=1&&lim<=1000))return toast('Limite de múltiplos entre 1 e 1000.','erro');if(!(dias>=0&&dias<=3650))return toast('Dias de validade entre 0 e 3650.','erro');
-  const col=$('#cfgColeta').value||'';try{await DB.salvarParamEmb({limiteMultiplos:lim,diasValidade:dias,horaColeta:col});PARAM_EMB={limiteMultiplos:lim,diasValidade:dias,horaColeta:col};toast('Parâmetros salvos.','ok');}catch(e){toast('Erro: '+traduzErro(e),'erro');}};
+  const col=$('#cfgColeta').value||'',als=Math.floor(+$('#cfgAlSedex').value),alo=Math.floor(+$('#cfgAlOutras').value);
+  if(!(als>=5&&als<=1440&&alo>=5&&alo<=1440))return toast('Alertas do painel: entre 5 e 1440 minutos.','erro');
+  const np={limiteMultiplos:lim,diasValidade:dias,horaColeta:col,alertaSedexMin:als,alertaOutrasMin:alo};try{await DB.salvarParamEmb(np);PARAM_EMB={...PARAM_EMB_PADRAO,...np};toast('Parâmetros salvos.','ok');}catch(e){toast('Erro: '+traduzErro(e),'erro');}};
 function parseProdutos(txt){const vistos=new Set();
   return txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{let p=l.split(/\t|;/);if(p.length<2)p=l.split(',');p=p.map(x=>x.trim());
     if(i===0&&!p.some(x=>gtinValido(x))&&/c[oó]d|ean|gtin/i.test(l))return null;
@@ -1603,6 +1673,66 @@ function barcodeSVG(digits,{modulo=0.25,altura=14}={}){
 function codVolume(chave,v,t){return chave+String(v).padStart(3,'0')+String(t).padStart(3,'0');}
 function lerCodVolume(raw){const d=onlyDig(raw);if(d.length!==50)return null;const ch=d.slice(0,44);if(!chaveValida(ch))return null;return {chave:ch,v:+d.slice(44,47),t:+d.slice(47,50)};}
 function volsEsperados(n){return +n.volumesEtiq||+n.volumes||1;}
+
+/* ================= COMANDA DE SEPARAÇÃO (A4) ================= */
+// o código de barras da comanda é a própria chave da NF: bipar a comanda na Embalagem abre a conferência
+function novaViaComanda(c,info){c={vias:0,reimpressoes:[],...(c||{})};c.vias=(+c.vias||0)+1;c.ultimaMs=info.ms;
+  c.reimpressoes=[...(c.reimpressoes||[]),{nome:info.nome,uid:info.uid,ms:info.ms}].slice(-20);if(!c.primeiraMs){c.primeiraMs=info.ms;c.por=info.nome;c.porUid=info.uid;}return c;}
+function linhasComanda(n){const L=[];(n.itens||[]).forEach(it=>{const lotes=it.lotes||[];const somaL=lotes.reduce((a,b)=>a+(+b.qLote||0),0);
+  if(lotes.length>1&&Math.round(somaL)===Math.round(it.qCom))lotes.forEach(l=>L.push({it,qtd:Math.round(+l.qLote),lote:l.nLote||'',dVal:l.dVal||''}));
+  else{const l=lotes[0]||{};L.push({it,qtd:Math.round(+it.qCom),lote:l.nLote||'',dVal:l.dVal||''});}});return L;}
+// infCpl do Omie traz textos fiscais padrão: na comanda fica só o que interessa à separação
+function obsUtil(s){return String(s||'').split(/;\s*/).map(x=>x.trim()).filter(x=>x&&!/e-?mail do destinat|simples nacional|cr[eé]dito fiscal|documento emitido por|consumidor final|lei\s*n?[º°]?\s*12\.?741|tributos aprox|^inf\. contribuinte:?$/i.test(x)).join(' · ').slice(0,700);}
+function fmtHora(ms){return new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function htmlComanda(n,{via=1,por='',ms=Date.now()}={}){
+  const ev=envioDe(n),L=linhasComanda(n),un=L.reduce((a,l)=>a+l.qtd,0),de=n.endereco||{},hc=PARAM_EMB.horaColeta,lim=+PARAM_EMB.diasValidade||0;
+  const modo=ev.tipo==='correios'?'SEDEX · Correios':ev.tipo==='transportadora'?esc(transpNome(n.transportadora)):'Sem transportadora no XML (retirada / entrega própria)';
+  const etq=ev.exige?(n.etiqueta?`Etiqueta dos Correios anexada ✔ ${esc((n.etiqueta.codigos||[]).join(', '))}`:'⚠ Etiqueta dos Correios AINDA NÃO anexada pelo faturamento'):(ev.opcional?'Rastreio da transportadora sai depois da coleta':'');
+  const obs=obsUtil(n.obs);
+  const linhas=L.map((l,k)=>{const d=diasAte(l.dVal);const curta=l.dVal&&d!=null&&d<lim;
+    return `<tr><td class="ck">☐</td><td>${k+1}</td><td><div class="c-desc">${esc(l.it.xProd)}</div><div class="c-mono">Cód. ${esc(l.it.cProd)}${l.it.ean?' · EAN '+esc(l.it.ean):' · <b>sem EAN</b>'}</div></td>
+      <td class="c-mono">${esc(l.lote||'—')}</td><td>${l.dVal?`<span class="${curta?'c-curta':''}">${fmtData(l.dVal)}${curta?' ⚠ curta':''}</span>`:'—'}</td><td>${esc(l.it.uCom||'')}</td><td class="q">${l.qtd}</td></tr>`;}).join('');
+  return `<div class="cmd">
+  <div class="c-h"><div><div class="c-tit">COMANDA DE SEPARAÇÃO <span class="c-via ${via>1?'v2':''}">${via}ª VIA</span></div>
+      <div class="c-sub">Emitente: ${esc((n.emitente||{}).nome||'')} · Emissão da NF ${fmtData(n.dataEmissao)}${n.pedido?` · Pedido <b>${esc(n.pedido)}</b>`:''}</div></div>
+    <div><div class="c-nfl">NF-e · SÉRIE ${esc(n.serie)}</div><div class="c-nf">${esc(n.numero)}</div></div></div>
+  <div class="c-bar">${barcodeSVG(n.chave,{modulo:0.3,altura:14})}</div>
+  <div class="c-barlbl">Bipe este código na aba <b>Embalagem</b> para iniciar a conferência · ${fmtChave(n.chave)}</div>
+  <div class="c-prio ${ev.tipo==='correios'?'sedex':''}"><span>${ev.tipo==='correios'?'★ PRIORIDADE · ':''}${modo}</span><span>${hc?`Coleta até ${esc(hc)}`:''}</span></div>
+  <div class="c-grid">
+    <div class="c-box"><div class="c-lbl">Cliente / destino</div><div class="c-cli">${esc(n.cliente.nome)}</div>
+      <div>${[n.cliente.doc?'CNPJ/CPF '+esc(fmtDoc(n.cliente.doc)):'',de.fone?'Tel. '+esc(fmtFone(de.fone)):''].filter(Boolean).join(' · ')}</div>
+      <div>${esc(enderecoStr(de))}</div><div><b>${esc(cidadeUf(de))} · CEP ${esc(fmtCep(de.cep))}</b></div></div>
+    <div class="c-box"><div class="c-kv"><span>Itens / unidades</span><b>${L.length} / ${un}</b></div>
+      <div class="c-kv"><span>Volumes previstos (XML)</span><b>${+n.volumes||'—'}${n.especie?' · '+esc(n.especie):''}</b></div>
+      <div class="c-kv"><span>Peso bruto (XML)</span><b>${n.pesoBruto?String(n.pesoBruto).replace('.',',')+' kg':'—'}</b></div>
+      <div class="c-kv"><span>Envio</span><b>${ev.tipo==='correios'?'SEDEX':ev.tipo==='transportadora'?'Transportadora':'—'}</b></div></div></div>
+  ${etq?`<div class="c-aviso">${etq}</div>`:''}
+  <table><thead><tr><th>✓</th><th>#</th><th>Produto</th><th>Lote</th><th>Validade</th><th>Un.</th><th>Qtd</th></tr></thead><tbody>${linhas}</tbody>
+    <tfoot><tr><td colspan="6" style="text-align:right">Total de unidades</td><td class="q">${un}</td></tr></tfoot></table>
+  ${obs?`<div class="c-obs"><b>OBSERVAÇÕES DO PEDIDO:</b> ${esc(obs)}</div>`:''}
+  <div class="c-aviso" style="font-weight:400">Separe os itens, confira lote e validade e leve para a <b>Embalagem</b>. O DANFE e as etiquetas de volume <b>só saem depois da conferência 100%</b> por bipe na plataforma.</div>
+  <div class="c-ass"><div>Separado por</div><div>Início</div><div>Fim</div></div>
+  <div class="c-rod"><span>${via}ª via impressa em ${fmtDataHora(ms)}${por?' por '+esc(por):''}</span><span>Romaneio NF-e · ${esc(APP_VERSAO)}</span></div>
+</div>`;}
+async function imprimirComandas(chaves,{auto=false}={}){
+  const info={uid:USER.uid,nome:USER.nome+(auto?' (estação)':''),ms:Date.now()};const html=[],feitas=[];
+  for(const ch of chaves){let ok=false;try{ok=await DB.reservarComanda(ch,info);}catch(e){console.warn('comanda',e);}
+    if(!ok)continue;const n=await DB.getNota(ch);if(n){html.push(htmlComanda(n,{via:1,por:info.nome,ms:info.ms}));feitas.push(n.numero);}}
+  if(html.length)imprimirHtml(html.join(''),`Comanda${feitas.length>1?'s':''} NF ${feitas.join(', ')}`);
+  return feitas;}
+function celComanda(n){const c=n.comanda;
+  if(!c)return `<button class="btn sm" data-comanda="${esc(n.chave)}" title="Imprimir a comanda de separação (1ª via)">🖨 Comanda</button>`;
+  return `<button class="btn sec sm" data-comanda="${esc(n.chave)}" title="1ª via ${fmtDataHora(c.primeiraMs)} · ${esc(c.por||'')}${(c.vias||1)>1?` · ${c.vias} vias`:''}">Comanda ✔${(c.vias||1)>1?' · '+c.vias+' vias':''}</button>`;}
+async function comandaManual(ch){const n=await DB.getNota(ch);if(!n)return toast('NF não encontrada.','erro');
+  if(!n.comanda){const f=await imprimirComandas([ch]);if(!f.length)toast('A comanda desta NF acabou de ser impressa por outra pessoa ou pela estação.','erro');listarBase();return;}
+  const c=n.comanda,vias=+c.vias||1;
+  if(!isGestor())return dialogo({titulo:`Comanda da NF ${n.numero} já impressa`,html:`<p>1ª via em ${fmtDataHora(c.primeiraMs)} por <b>${esc(c.por||'')}</b>${vias>1?` · ${vias} vias no total`:''}.</p><p>Se a folha se perdeu, peça ao <b>gestor</b> a reimpressão (fica registrada).</p>`,botoes:[{txt:'OK',val:true}]});
+  const hist=(c.reimpressoes||[]).map(r=>`<li>${fmtDataHora(r.ms)} · ${esc(r.nome)}</li>`).join('');
+  const ok=await dialogo({titulo:`Reimprimir comanda · NF ${n.numero}`,html:`<p>1ª via em ${fmtDataHora(c.primeiraMs)} por <b>${esc(c.por||'')}</b>.</p>${hist?`<p class="small">Reimpressões:</p><ul class="small">${hist}</ul>`:''}<p>A nova folha sai marcada como <b>${vias+1}ª VIA</b> e fica registrada em seu nome.</p>`,botoes:[{txt:'Cancelar',val:false,cls:'sec'},{txt:`Imprimir ${vias+1}ª via`,val:true}]});
+  if(!ok)return;const info={uid:USER.uid,nome:USER.nome,ms:Date.now()};
+  try{const via=await DB.reimprimirComanda(ch,info);imprimirHtml(htmlComanda(await DB.getNota(ch),{via,por:info.nome,ms:info.ms}),`Comanda NF ${n.numero} - ${via}a via`);listarBase();}
+  catch(e){toast('Erro: '+traduzErro(e),'erro');}}
 
 /* ================= ETIQUETAS 10x15 E DANFE SIMPLIFICADO ================= */
 function endLinha(e){return e?[enderecoStr(e)].filter(Boolean).join(''):'';}
