@@ -2486,6 +2486,7 @@ textarea{border:1px solid #cfd5df;border-radius:8px;padding:8px 10px;font:inheri
 .rp .ln span{white-space:nowrap}
 .rp .ln i{flex:1;border-bottom:1px solid #000;height:14px;font-style:normal}
 .rp .rod{margin-top:8px;font-size:9px;color:#444;display:flex;justify-content:space-between}
+.etq.etqpdf{padding:0;display:flex;align-items:center;justify-content:center}.etq.etqpdf img{max-width:100%;max-height:100%;display:block}
 .etq .v-qr{display:flex;gap:2.5mm;align-items:center;border:1.5px solid #000;border-radius:1.5mm;padding:1mm 2mm;margin-top:1mm}
 /* etiqueta com QR: compacta remetente e cabeçalho para caber tudo em 10x15 */
 .etq.comqr{padding:3mm 4.5mm}.etq.comqr .v-top{padding-bottom:1mm}.etq.comqr .v-nf{font-size:20px}.etq.comqr .v-num{font-size:30px}
@@ -2568,7 +2569,7 @@ const FIREBASE_CONFIG = {
   appId: "1:000000000000:web:xxxxxxxx"
 };
 */
-const APP_VERSAO = "1.10.0 (2026-11-26)";
+const APP_VERSAO = "1.10.1 (2026-11-26)";
 </script>
 
 <!-- ============ LOGIN ============ -->
@@ -3438,7 +3439,7 @@ function htmlRomaneio(r){
   </div>`;
 }
 function imprimirHtml(html,titulo){const pa=$('#print-area');pa.innerHTML=html;const tOld=document.title;document.title=titulo;
-  setTimeout(()=>{window.print();document.title=tOld;},100);}
+  setTimeout(async()=>{await Promise.all([...pa.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):null));window.print();document.title=tOld;},100);}
 function imprimirRomaneios(rs){imprimirHtml(rs.map(htmlRomaneio).join(''),rs.length===1?`Romaneio ${pad(rs[0].numero)} - ${rs[0].transportadora.nome}`:`Romaneios ${rs.map(r=>pad(r.numero)).join('-')}`);}
 
 /* ================= RELATÓRIOS ================= */
@@ -3761,9 +3762,12 @@ async function embVerificarFim(){
   embMsg(`✔ <b>NF ${esc(n.numero)} conferida</b> · ${t} unidade(s) · ${mm}:${ss} min · ${conf.recontagens} recontagem(ns). Bipe o próximo DANFE.`,'ok');
   const nR=await garantirReceb(n);
   const nImp={...nR,volumesEtiq,conferida:true,conferidoPor:USER.nome,conferenciaMs:fim};
-  imprimirEtiquetas(nImp,{conf:{nome:USER.nome,ms:fim}});
-  const again=await dialogo({titulo:`NF ${n.numero} conferida ✔`,html:`<p><b>${esc(n.cliente.nome)}</b></p><p>${t} unidade(s) conferida(s) em ${mm}:${ss} min.</p><p>Enviado para impressão: <b>DANFE simplificado</b> + <b>${volumesEtiq} etiqueta(s) de volume</b>. Cole uma etiqueta em cada caixa.</p>`,botoes:[{txt:'Imprimir de novo',val:true,cls:'sec'},{txt:'OK',val:false}]});
-  if(again)imprimirEtiquetas(nImp,{conf:{nome:USER.nome,ms:fim}});}
+  const ev=envioDe(nImp),envio=await htmlEtiquetaEnvio(nImp);
+  imprimirEtiquetas(nImp,{conf:{nome:USER.nome,ms:fim},extra:envio.html});
+  const txtEnvio=envio.pags?` + <b>etiqueta ${ev.tipo==='correios'?'dos Correios':'da transportadora'}</b> (${envio.pags} pág.)`:'';
+  const avisoEnvio=ev.exige&&!nImp.etiqueta?`<p class="feedback warn" style="display:block">⚠ A etiqueta dos Correios desta NF <b>ainda não foi anexada</b> pelo faturamento. Ela sai automaticamente aqui quando for anexada (Base › Etiquetas), e a Expedição bloqueia a NF até lá.</p>`:'';
+  const again=await dialogo({titulo:`NF ${n.numero} conferida ✔`,html:`<p><b>${esc(n.cliente.nome)}</b></p><p>${t} unidade(s) conferida(s) em ${mm}:${ss} min.</p><p>Enviado para impressão: <b>DANFE simplificado</b> + <b>${volumesEtiq} etiqueta(s) de volume</b>${txtEnvio}. Cole uma etiqueta em cada caixa.</p>${avisoEnvio}`,botoes:[{txt:'Imprimir de novo',val:true,cls:'sec'},{txt:'OK',val:false}]});
+  if(again)imprimirEtiquetas(nImp,{conf:{nome:USER.nome,ms:fim},extra:envio.html});}
 $('#embInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();embScan(e.target.value);}});
 $('#embArea').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!EMB)return;
   if(b.dataset.mult){const v=b.dataset.mult==='x'?$('#embArea .embQtd').value:b.dataset.mult;return embSomar(v);}
@@ -4252,15 +4256,28 @@ function htmlEtiquetaVolume(n,v,t,conf){
     ${conf?`<div class="v-conf">Conferido por ${esc(conf.nome)} em ${fmtDataHora(conf.ms)}</div>`:''}
   </div>`;}
 function fmtDataHoraIso(s){const d=new Date(s);return isNaN(d)?s:fmtDataHora(d.getTime());}
-function imprimirEtiquetas(n,{danfe=true,volumes=true,conf=null}={}){
+function imprimirEtiquetas(n,{danfe=true,volumes=true,conf=null,extra=''}={}){
   const t=volsEsperados(n);let html='';
   if(danfe)html+=htmlDanfeEtiqueta(n);
   if(volumes)for(let v=1;v<=t;v++)html+=htmlEtiquetaVolume(n,v,t,conf);
+  html+=extra||'';
   imprimirHtml(html,`Etiquetas NF ${n.numero}`);}
+// etiqueta de envio anexada pelo faturamento (PDF dos Correios/transportadora) -> páginas 10x15 em imagem, para sair junto com as etiquetas de volume
+async function htmlEtiquetaEnvio(n){if(!n||!n.etiqueta)return {html:'',pags:0};
+  try{const b64=await DB.getEtiquetaPdf(n.chave);if(!b64)return {html:'',pags:0};
+    const lib=await carregarPdfJs();const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const doc=await lib.getDocument({data:u}).promise;let html='';
+    for(let p=1;p<=Math.min(doc.numPages,20);p++){const pg=await doc.getPage(p);const vp=pg.getViewport({scale:300/72});
+      const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+      await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+      html+=`<div class="etq etqpdf"><img src="${cv.toDataURL('image/png')}" alt="Etiqueta de envio NF ${esc(n.numero)} pág. ${p}"></div>`;}
+    return {html,pags:Math.min(doc.numPages,20)};}
+  catch(e){console.warn('etiqueta de envio',e);toast('Não consegui preparar a etiqueta dos Correios para impressão: '+e.message+'. Imprima pelo botão Ver na Base.','erro');return {html:'',pags:0,erro:true};}}
 async function reimprimirEtiquetas(chave){
   let n=await DB.getNota(chave);if(!n)return toast('NF não encontrada.','erro');n=await garantirReceb(n);
-  const op=await dialogo({titulo:`Reimprimir · NF ${n.numero}`,html:`<p>${esc(n.cliente.nome)} · ${volsEsperados(n)} volume(s)</p>`,botoes:[{txt:'Cancelar',val:null,cls:'sec'},{txt:'Só DANFE',val:'d',cls:'sec'},{txt:'Só etiquetas de volume',val:'v',cls:'sec'},{txt:'DANFE + etiquetas',val:'dv'}]});
-  if(!op)return;imprimirEtiquetas(n,{danfe:op.includes('d'),volumes:op.includes('v'),conf:n.conferidoPor?{nome:n.conferidoPor,ms:n.conferenciaMs}:null});}
+  const op=await dialogo({titulo:`Reimprimir · NF ${n.numero}`,html:`<p>${esc(n.cliente.nome)} · ${volsEsperados(n)} volume(s)</p>`,botoes:[{txt:'Cancelar',val:null,cls:'sec'},{txt:'Só DANFE',val:'d',cls:'sec'},{txt:'Só etiquetas de volume',val:'v',cls:'sec'},...(n.etiqueta?[{txt:'Só etiqueta de envio',val:'e',cls:'sec'}]:[]),{txt:n.etiqueta?'Tudo':'DANFE + etiquetas',val:n.etiqueta?'dve':'dv'}]});
+  if(!op)return;const envio=op.includes('e')?await htmlEtiquetaEnvio(n):{html:''};
+  imprimirEtiquetas(n,{danfe:op.includes('d'),volumes:op.includes('v'),conf:n.conferidoPor?{nome:n.conferidoPor,ms:n.conferenciaMs}:null,extra:envio.html});}
 
 /* ================= RELATÓRIO DE QUALIDADE DA EMBALAGEM ================= */
 const ERR_TIPOS=['produto_fora_da_nf','excesso','lote_divergente'];
