@@ -2341,7 +2341,7 @@ nav.tabs button.on{color:var(--pri);border-bottom-color:var(--pri)}
 #painel .pn-coleta{padding:6px 16px;border-radius:10px;font-weight:700;white-space:nowrap}
 #painel .pn-alertas{padding:8px 24px;display:flex;gap:10px;flex-wrap:wrap;min-height:20px}
 #painel .pn-alertas span{background:#5a1d1d;color:#ffd7d7;border-radius:8px;padding:5px 12px;font-size:16px;font-weight:600}
-#painel .pn-cols{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:0 24px 18px;min-height:0}
+#painel .pn-cols{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:0 24px 18px;min-height:0}
 #painel .pn-col{background:#111f37;border-radius:12px;display:flex;flex-direction:column;min-height:0}
 #painel .pn-col h2{margin:0;padding:12px 14px;font-size:20px;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #22385c}
 #painel .pn-col h2 b{background:#22385c;border-radius:20px;padding:0 12px}
@@ -2512,6 +2512,11 @@ textarea{border:1px solid #cfd5df;border-radius:8px;padding:8px 10px;font:inheri
 .rc-send{width:100%;margin-top:16px;padding:14px;font-size:17px;border-radius:12px}
 .rc-fim{text-align:center;padding:26px 10px}.rc-fim .ic{font-size:54px}
 .rc-itens{font-size:13px;margin:6px 0 0;padding-left:18px}
+.rs{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:600;background:#eef1f6;color:#334155;white-space:nowrap}
+.rs.transito,.rs.postado{background:#e7effc;color:#1f5fbf}.rs.saiu{background:#e5f6ff;color:#0369a1}.rs.entregue{background:var(--ok-bg);color:var(--ok)}
+.rs.problema,.rs.aguardando_retirada,.rs.sem_codigo{background:var(--warn-bg);color:var(--warn)}.rs.critico,.rs.devolvido{background:var(--err-bg);color:var(--err)}
+tr.rs-alerta td{background:#fff6f5}
+#painel .tag.b{background:#16406e;color:#cfe3ff}
 @page cmd{size:A4 portrait;margin:10mm}
 .cmd{page:cmd;font:11px/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff;break-after:page}
 .cmd:last-child{break-after:auto}
@@ -2569,7 +2574,7 @@ const FIREBASE_CONFIG = {
   appId: "1:000000000000:web:xxxxxxxx"
 };
 */
-const APP_VERSAO = "1.10.1 (2026-11-26)";
+const APP_VERSAO = "1.11.0 (2026-11-26)";
 </script>
 
 <!-- ============ LOGIN ============ -->
@@ -2598,6 +2603,7 @@ const APP_VERSAO = "1.10.1 (2026-11-26)";
     <div class="pn-col"><h2>Conferindo <b id="pnN2">0</b></h2><div class="pn-lista" id="pnL2"></div></div>
     <div class="pn-col"><h2>Prontas p/ expedir <b id="pnN3">0</b></h2><div class="pn-lista" id="pnL3"></div></div>
     <div class="pn-col"><h2>Expedidas hoje <b id="pnN4">0</b></h2><div class="pn-lista" id="pnL4"></div></div>
+    <div class="pn-col"><h2>Em trânsito / problemas <b id="pnN5">0</b></h2><div class="pn-lista" id="pnL5"></div></div>
   </div>
   <div class="pn-rod"><span id="pnAtual">Conectando…</span><span id="pnEstMsg"></span><span class="sp"></span><button class="btn sec sm" id="pnEstacao" title="Imprimir sozinho a comanda de separação de cada NF nova neste computador">🖨 Ligar estação de impressão</button><button class="btn sec sm" id="pnSom">🔔 Ativar som</button><button class="btn sec sm" id="pnTela">Tela cheia</button><button class="btn sec sm" id="pnSair">Fechar painel</button></div>
 </div>
@@ -2618,6 +2624,7 @@ const APP_VERSAO = "1.10.1 (2026-11-26)";
     <button data-tab="base">Base de XMLs</button>
     <button data-tab="hist" id="tabHistBtn">Histórico</button>
     <button data-tab="rel">Relatórios</button>
+    <button data-tab="rast" id="tabRastBtn">Rastreamento</button>
     <button data-tab="cfg" id="tabCfgBtn" class="hidden">Configurações</button>
   </nav>
 
@@ -2740,6 +2747,19 @@ const APP_VERSAO = "1.10.1 (2026-11-26)";
       <div id="relArea"></div>
     </section>
     <!-- CONFIGURAÇÕES (GESTOR) -->
+    <section id="tab-rast" class="hidden">
+      <div class="card">
+        <div class="row" style="align-items:flex-end;flex-wrap:wrap">
+          <label class="f">Mostrar<select id="rastFiltro"><option value="acomp">Em acompanhamento</option><option value="alerta">Com alerta</option><option value="transito">Em trânsito</option><option value="entregue">Entregues</option><option value="todos">Todos (45 dias)</option></select></label>
+          <label class="f" style="flex:1;min-width:200px">Buscar<input type="text" id="rastBusca" placeholder="NF, cliente, cidade ou código de rastreio"></label>
+          <button class="btn sec" id="btnRastAtualizar">↻ Recarregar</button>
+          <button class="btn" id="btnRastAgora" title="Pede ao agente uma consulta agora nos Correios/transportadora">Consultar agora</button>
+        </div>
+        <p class="small muted" id="rastInfo" style="margin:8px 0 0"></p>
+      </div>
+      <div id="rastStats"></div>
+      <div class="card"><div class="tbl-wrap" id="rastLista"><p class="muted">Carregando…</p></div></div>
+    </section>
     <section id="tab-cfg" class="hidden">
       <div class="card">
         <h2>Modalidades de envio</h2>
@@ -2779,6 +2799,15 @@ const APP_VERSAO = "1.10.1 (2026-11-26)";
           <label class="f">Painel: demais NFs paradas após (min)<input type="number" id="cfgAlOutras" min="5" max="1440" style="width:120px"></label>
           <label class="f">Recebimento: "sem manifestação" após (dias da expedição)<input type="number" id="cfgRecebDias" min="3" max="90" style="width:120px"></label>
           <button class="btn" id="btnParamEmb">Salvar parâmetros</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Agente de rastreio</h2>
+        <p class="muted small" style="margin-top:0">Endereço do agente (Cloudflare Worker) que consulta Correios/transportadoras a cada 2 horas e grava o status na aba Rastreamento.</p>
+        <div class="row" style="align-items:flex-end">
+          <label class="f" style="flex:1">Endereço do agente<input type="url" id="cfgRastUrl" placeholder="https://romaneio-rastreio.SEU-USUARIO.workers.dev"></label>
+          <button class="btn sec" id="btnRastTeste">Testar</button>
+          <button class="btn" id="btnRastSalvar">Salvar</button>
         </div>
       </div>
       <div class="card">
@@ -2930,6 +2959,9 @@ const LocalDB={
   async getProdutos(ids){const m=LS.get('rnfe_prods',{}),o={};ids.forEach(i=>{if(m[i])o[i]=m[i];});return o;},
   async salvarEtiqueta(ch,resumo,pdfB64){const e=LS.get('rnfe_etq',{});e[ch]={chave:ch,pdfB64,...resumo};if(!LS.set('rnfe_etq',e))throw new Error('armazenamento cheio');const n=LS.get('rnfe_notas',{});if(n[ch]){n[ch].etiqueta=resumo;LS.set('rnfe_notas',n);}},
   async getEtiquetaPdf(ch){const e=LS.get('rnfe_etq',{})[ch];return e?e.pdfB64:null;},
+  async listarRastreios(ms){return Object.values(LS.get('rnfe_rast',{})).filter(r=>(r.expedidoMs||0)>=ms);},
+  observarRastreios(ms,cb){const f=()=>cb(Object.values(LS.get('rnfe_rast',{})).filter(r=>(r.expedidoMs||0)>=ms));f();const t=setInterval(f,5000);return ()=>clearInterval(t);},
+  async resolverRastreio(ch,info){const m=LS.get('rnfe_rast',{});if(!m[ch])throw new Error('rastreio não encontrado');m[ch].resolvido=info;m[ch].alertaAtivo=false;LS.set('rnfe_rast',m);},
   async criarReceb(ch,token,pub){const n=LS.get('rnfe_notas',{});if(!n[ch])throw new Error('NF não encontrada');if(n[ch].recebToken)return n[ch].recebToken;const p=LS.get('rnfe_recpub',{});p[token]=pub;LS.set('rnfe_recpub',p);n[ch].recebToken=token;LS.set('rnfe_notas',n);return token;},
   async getRecPublico(t){return LS.get('rnfe_recpub',{})[t]||null;},
   async enviarRecebimento(r){if(!LS.get('rnfe_recpub',{})[r.token])throw new Error('link inválido');const a=LS.get('rnfe_receb',[]);a.push({...r,id:'L'+Date.now()+Math.random().toString(36).slice(2,6)});if(!LS.set('rnfe_receb',a))throw new Error('falha ao salvar');},
@@ -2938,8 +2970,8 @@ const LocalDB={
   async reimprimirComanda(ch,info){const n=LS.get('rnfe_notas',{});if(!n[ch])throw new Error('NF não encontrada');const c=novaViaComanda(n[ch].comanda,info);n[ch].comanda=c;LS.set('rnfe_notas',n);return c.vias;},
   async marcarEmConferencia(ch,v){const n=LS.get('rnfe_notas',{});if(n[ch]){n[ch].emConferencia=v;LS.set('rnfe_notas',n);}},
   async excluirNota(ch){const n=LS.get('rnfe_notas',{});delete n[ch];LS.set('rnfe_notas',n);const e=LS.get('rnfe_etq',{});delete e[ch];LS.set('rnfe_etq',e);},
-  async contarBase(){return {notas:Object.keys(LS.get('rnfe_notas',{})).length,etiquetas:Object.keys(LS.get('rnfe_etq',{})).length,conferencias:Object.keys(LS.get('rnfe_confs',{})).length,conf_ocorrencias:LS.get('rnfe_ocor',[]).length,romaneios:LS.get('rnfe_roms',[]).length,recebimentos:LS.get('rnfe_receb',[]).length,rec_publico:Object.keys(LS.get('rnfe_recpub',{})).length,contadores:LS.get('rnfe_seq',0)?1:0};},
-  async zerarBase(){['rnfe_notas','rnfe_etq','rnfe_confs','rnfe_ocor','rnfe_roms','rnfe_seq','rnfe_recpub','rnfe_receb'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});},
+  async contarBase(){return {notas:Object.keys(LS.get('rnfe_notas',{})).length,etiquetas:Object.keys(LS.get('rnfe_etq',{})).length,conferencias:Object.keys(LS.get('rnfe_confs',{})).length,conf_ocorrencias:LS.get('rnfe_ocor',[]).length,romaneios:LS.get('rnfe_roms',[]).length,recebimentos:LS.get('rnfe_receb',[]).length,rec_publico:Object.keys(LS.get('rnfe_recpub',{})).length,rastreios:Object.keys(LS.get('rnfe_rast',{})).length,contadores:LS.get('rnfe_seq',0)?1:0};},
+  async zerarBase(){['rnfe_notas','rnfe_etq','rnfe_confs','rnfe_ocor','rnfe_roms','rnfe_seq','rnfe_recpub','rnfe_receb','rnfe_rast'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});},
   async listarNotasDesde(ms){return Object.values(LS.get('rnfe_notas',{})).filter(n=>(n.importadoMs||0)>=ms);},
   async listarNotasPeriodo(a,b){return Object.values(LS.get('rnfe_notas',{})).filter(n=>(n.importadoMs||0)>=a&&(n.importadoMs||0)<=b);},
   observarNotas(ms,cb){const f=()=>cb(Object.values(LS.get('rnfe_notas',{})).filter(n=>(n.importadoMs||0)>=ms));f();const t=setInterval(f,5000);return ()=>clearInterval(t);},
@@ -2992,6 +3024,9 @@ const FireDB={
   async registrarOcorrencia(o){await fdb.collection('conf_ocorrencias').add(o);},
   async salvarEtiqueta(ch,resumo,pdfB64){const b=fdb.batch();b.set(fdb.collection('etiquetas').doc(ch),{chave:ch,pdfB64,...resumo});b.update(fdb.collection('notas').doc(ch),{etiqueta:resumo});await b.commit();},
   async getEtiquetaPdf(ch){const s=await fdb.collection('etiquetas').doc(ch).get();return s.exists?s.data().pdfB64:null;},
+  async listarRastreios(ms){const q=await fdb.collection('rastreios').where('expedidoMs','>=',ms).limit(1000).get();return q.docs.map(d=>d.data());},
+  observarRastreios(ms,cb,err){return fdb.collection('rastreios').where('expedidoMs','>=',ms).onSnapshot(s=>cb(s.docs.map(d=>d.data())),e=>err&&err(e));},
+  async resolverRastreio(ch,info){await fdb.collection('rastreios').doc(ch).update({resolvido:info,alertaAtivo:false});},
   async criarReceb(ch,token,pub){const nr=fdb.collection('notas').doc(ch),pr=fdb.collection('rec_publico').doc(token);return fdb.runTransaction(async t=>{const d=await t.get(nr);if(!d.exists)throw new Error('NF não encontrada');const ex=d.data().recebToken;if(ex)return ex;t.set(pr,pub);t.update(nr,{recebToken:token});return token;});},
   async getRecPublico(t){const d=await fdb.collection('rec_publico').doc(t).get();return d.exists?d.data():null;},
   async enviarRecebimento(r){await fdb.collection('recebimentos').add({...r,criadoEm:firebase.firestore.FieldValue.serverTimestamp()});},
@@ -3096,8 +3131,8 @@ else if(!RC_TOKEN)setTimeout(()=>{const u=LS.get('rnfe_local_user',null);u?entra
 
 /* ================= ABAS ================= */
 $$('nav.tabs button').forEach(b=>b.onclick=()=>{$$('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  ['emb','exp','base','hist','rel','cfg'].forEach(t=>$('#tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
-  if(b.dataset.tab==='emb')focarEmb();if(b.dataset.tab==='exp')focarScan();if(b.dataset.tab==='base')listarBase();if(b.dataset.tab==='hist')pesquisarHist();if(b.dataset.tab==='cfg')renderCfg();});
+  ['emb','exp','base','hist','rel','rast','cfg'].forEach(t=>$('#tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
+  if(b.dataset.tab==='emb')focarEmb();if(b.dataset.tab==='exp')focarScan();if(b.dataset.tab==='base')listarBase();if(b.dataset.tab==='hist')pesquisarHist();if(b.dataset.tab==='rast')listarRastreio();if(b.dataset.tab==='cfg')renderCfg();});
 
 /* ================= MODALIDADES DE ENVIO ================= */
 const SUPER_GESTOR='marcowanuthe.mw@gmail.com';
@@ -3333,12 +3368,14 @@ async function listarBase(){
   const area=$('#baseList');area.innerHTML='<p class="muted">Carregando…</p>';
   try{const a=await DB.listarNotas($('#baseBusca').value);
     let RS={};try{RS=mapaReceb(await DB.listarRecebimentos(Date.now()-180*864e5));}catch(e){console.warn('recebimentos',e);}
+    let RT={};try{(await DB.listarRastreios(Date.now()-60*864e5)).forEach(r=>{RT[r.chave]=r;});}catch(e){console.warn('rastreios',e);}
+    a.forEach(n=>{const r=RT[n.chave];if(r&&r.entregueMs)n._entregueMs=r.entregueMs;n._rast=r||null;});
     if(!a.length){area.innerHTML='<div class="empty">Nenhuma nota encontrada.</div>';return;}
     area.innerHTML=`<table class="t"><thead><tr><th>NF</th><th>Emissão</th><th>Cliente</th><th>Cidade/UF</th><th>Transportadora</th><th class="num">Vol.</th><th>Etiqueta de envio</th><th>Embalagem</th><th>Situação</th>${isGestor()?'<th></th>':''}</tr></thead><tbody>
     ${a.map(n=>`<tr><td><b>${esc(n.numero)}</b> <span class="small muted">s.${esc(n.serie)}</span></td><td>${fmtData(n.dataEmissao)}</td><td>${esc(n.cliente.nome)}</td><td>${esc(cidadeUf(n.endereco))}</td><td>${esc(transpNome(n.transportadora))}</td><td class="num">${+n.volumes||0}</td>
       <td>${celEtiqueta(n)}</td>
       <td>${n.conferida?`<span class="pill ok" title="${esc(n.conferidoPor||'')} · ${n.conferenciaMs?fmtDataHora(n.conferenciaMs):''}">Conferida</span> <button class="btn sec sm" data-etq="${esc(n.chave)}">Etiquetas</button>`:(Array.isArray(n.itens)?`<span class="pill warn">Não conferida</span> ${n.romaneioId?'':celComanda(n)}`:'<span class="pill">Reimportar XML</span>')}</td>
-      <td>${n.romaneioId?`<span class="pill ok">Romaneio Nº ${pad(n.romaneioNumero)}</span>`:'<span class="pill">Disponível</span>'} ${n.autorizada?'':'<span class="pill warn">sem protocolo</span>'}${celReceb(n,RS[n.recebToken])}</td>${isGestor()?`<td><button class="btn sec sm" data-excluir="${esc(n.chave)}" title="${n.romaneioId?'Está em romaneio: cancele o romaneio no Histórico antes':'Excluir esta NF da base'}" ${n.romaneioId&&!isSuperGestor()?'disabled':''}>🗑</button></td>`:''}</tr>`).join('')}</tbody></table>
+      <td>${n.romaneioId?`<span class="pill ok">Romaneio Nº ${pad(n.romaneioNumero)}</span>`:'<span class="pill">Disponível</span>'} ${n.autorizada?'':'<span class="pill warn">sem protocolo</span>'}${n._rast?` <span class="rs ${esc(n._rast.status)}" title="${esc((n._rast.ultimoEvento&&n._rast.ultimoEvento.desc)||'')}">${n._rast.alertaAtivo?'⚠ ':''}${esc(rotuloRast(n._rast))}</span>`:''}${celReceb(n,RS[n.recebToken])}</td>${isGestor()?`<td><button class="btn sec sm" data-excluir="${esc(n.chave)}" title="${n.romaneioId?'Está em romaneio: cancele o romaneio no Histórico antes':'Excluir esta NF da base'}" ${n.romaneioId&&!isSuperGestor()?'disabled':''}>🗑</button></td>`:''}</tr>`).join('')}</tbody></table>
     <p class="muted small">${a.length} nota(s) exibida(s)${a.length>=300?' (as mais recentes; use a busca para encontrar outras)':''}.</p>`;
   }catch(e){area.innerHTML=`<div class="feedback err" style="display:block">Erro: ${esc(e.message)}</div>`;}
 }
@@ -3783,7 +3820,7 @@ let INTEGR={omieUrl:''};
 async function carregarIntegracoes(){try{const p=await DB.getIntegracoes();if(p)INTEGR={...INTEGR,...p};}catch(e){console.warn('integracoes',e);}
   const ok=MODO_FIREBASE&&/^https:\/\//.test(INTEGR.omieUrl||'');$('#omieCard').classList.toggle('hidden',!ok);
   if(ok&&!$('#omieDe').value){const h=new Date(),d=new Date(Date.now()-6*864e5),f=x=>new Date(x.getTime()-x.getTimezoneOffset()*6e4).toISOString().slice(0,10);$('#omieDe').value=f(d);$('#omieAte').value=f(h);}
-  if($('#cfgOmieUrl'))$('#cfgOmieUrl').value=INTEGR.omieUrl||'';}
+  if($('#cfgOmieUrl'))$('#cfgOmieUrl').value=INTEGR.omieUrl||'';if($('#cfgRastUrl'))$('#cfgRastUrl').value=INTEGR.rastreioUrl||'';}
 async function chamarOmie(rota,corpo){const base=String(INTEGR.omieUrl||'').replace(/\/+$/,'');if(!base)throw new Error('ponte do Omie não configurada');
   const tk=fauth&&fauth.currentUser?await fauth.currentUser.getIdToken():'';
   const r=await fetch(base+rota,{method:corpo?'POST':'GET',headers:{'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:corpo?JSON.stringify(corpo):undefined});
@@ -3808,7 +3845,7 @@ $('#btnOmie').onclick=async()=>{const msg=$('#omieMsg'),btn=$('#btnOmie');const 
   finally{btn.disabled=false;}};
 $('#btnOmieSalvar').onclick=async()=>{if(!isGestor())return;const u=$('#cfgOmieUrl').value.trim().replace(/\/+$/,'');
   if(u&&!/^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(u))return toast('Endereço inválido (precisa começar com https://).','erro');
-  try{await DB.salvarIntegracoes({omieUrl:u,atualizadoPor:USER.nome,atualizadoMs:Date.now()});INTEGR.omieUrl=u;await carregarIntegracoes();toast(u?'Integração salva.':'Integração desligada.','ok');}catch(e){toast('Erro: '+traduzErro(e),'erro');}};
+  try{await DB.salvarIntegracoes({...INTEGR,omieUrl:u,atualizadoPor:USER.nome,atualizadoMs:Date.now()});INTEGR.omieUrl=u;await carregarIntegracoes();toast(u?'Integração salva.':'Integração desligada.','ok');}catch(e){toast('Erro: '+traduzErro(e),'erro');}};
 $('#btnOmieTeste').onclick=async()=>{const u=$('#cfgOmieUrl').value.trim().replace(/\/+$/,'');if(!u)return toast('Informe o endereço.','erro');
   try{const r=await fetch(u+'/saude');const d=await r.json();toast(d.ok?(d.omieConfigurado?'Ponte OK e chaves do Omie configuradas.':'Ponte OK, mas faltam as chaves do Omie no Worker.'):'Resposta inesperada.',d.ok&&d.omieConfigurado?'ok':'erro');}
   catch(e){toast('Não consegui falar com a ponte: '+e.message,'erro');}};
@@ -3859,8 +3896,8 @@ async function verEtiqueta(ch){try{const b64=await DB.getEtiquetaPdf(ch);if(!b64
   const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){toast('Erro ao abrir: '+traduzErro(e),'erro');}}
 
 /* ================= EXCLUIR NF / ZERAR BASE ================= */
-const BASE_COLS=['etiquetas','notas','conferencias','conf_ocorrencias','romaneios','recebimentos','rec_publico','contadores'];
-const BASE_NOMES={notas:'NFs',etiquetas:'etiquetas de envio',conferencias:'conferências',conf_ocorrencias:'ocorrências',romaneios:'romaneios',recebimentos:'respostas de recebimento',rec_publico:'links de recebimento',contadores:'numeração'};
+const BASE_COLS=['etiquetas','notas','conferencias','conf_ocorrencias','romaneios','recebimentos','rec_publico','rastreios','contadores'];
+const BASE_NOMES={notas:'NFs',etiquetas:'etiquetas de envio',conferencias:'conferências',conf_ocorrencias:'ocorrências',romaneios:'romaneios',recebimentos:'respostas de recebimento',rec_publico:'links de recebimento',rastreios:'rastreios',contadores:'numeração'};
 function isSuperGestor(){return !MODO_FIREBASE||String((USER&&USER.email)||'').toLowerCase()===SUPER_GESTOR;}
 async function excluirNota(ch){if(!isGestor())return;const n=await DB.getNota(ch);if(!n)return listarBase();
   if(n.romaneioId&&!isSuperGestor())return toast('Esta NF está no romaneio Nº '+pad(n.romaneioNumero)+'. Cancele o romaneio no Histórico antes.','erro');
@@ -3886,10 +3923,11 @@ function abrirPainel(){$('#painel').classList.remove('hidden');document.title='P
   const desde=Date.now()-7*864e5;
   const on=d=>{PN.dados=d;renderPainel();$('#pnAtual').textContent='Atualizado '+new Date().toLocaleTimeString('pt-BR');estacaoCiclo();};
   PN.desliga=DB.observarNotas(desde,on,e=>{$('#pnAtual').textContent='Sem conexão: '+traduzErro(e);});
+  try{PN.desligaR=DB.observarRastreios(Date.now()-45*864e5,d=>{PN.rast=d;renderPainel(true);},e=>console.warn('rastreios',e));}catch(e){console.warn(e);}
   renderEstacao();clearInterval(PN.estTimer);PN.estTimer=setInterval(estacaoCiclo,30000);
   PN.relogio=setInterval(()=>{$('#pnRelogio').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});renderPainel(true);},30000);
   $('#pnRelogio').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
-$('#pnSair').onclick=()=>{if(PN.desliga)PN.desliga();clearInterval(PN.relogio);clearInterval(PN.estTimer);$('#painel').classList.add('hidden');history.replaceState(null,'',location.pathname);};
+$('#pnSair').onclick=()=>{if(PN.desliga)PN.desliga();if(PN.desligaR)PN.desligaR();clearInterval(PN.relogio);clearInterval(PN.estTimer);$('#painel').classList.add('hidden');history.replaceState(null,'',location.pathname);};
 $('#pnTela').onclick=()=>{const el=document.documentElement;document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
 $('#pnSom').onclick=()=>{PN.som=!PN.som;if(PN.som){try{PN.ctx=PN.ctx||new (window.AudioContext||window.webkitAudioContext)();PN.ctx.resume();beepPainel();}catch(e){}}$('#pnSom').textContent=PN.som?'🔔 Som ligado':'🔕 Ativar som';};
 /* ---- Estação de impressão: este computador busca as NFs no Omie e imprime a comanda de cada NF nova ---- */
@@ -3942,6 +3980,8 @@ function renderPainel(soTempo){const hoje=inicioHoje(),A=PN.dados||[];
   const al=[];const semE=A.filter(n=>etapaNota(n)<4&&envioDe(n).exige&&!n.etiqueta);if(semE.length)al.push(`${semE.length} NF(s) sem etiqueta de envio: ${semE.slice(0,6).map(n=>n.numero).join(', ')}`);
   const par=col[1].filter(parada);if(par.length)al.push(`${par.length} NF(s) faturada(s) parada(s) sem conferência (SEDEX > ${PARAM_EMB.alertaSedexMin} min · demais > ${PARAM_EMB.alertaOutrasMin} min): ${par.slice(0,6).map(n=>n.numero).join(', ')}`);
   const esq=A.filter(n=>n.emConferencia&&!n.conferida&&minDesde(n.emConferencia.ms)>=PN_CONF_VELHA);if(esq.length)al.push(`${esq.length} conferência(s) aberta(s) e esquecida(s): ${esq.map(n=>n.numero).join(', ')}`);
+  const R5=rastPainel(PN.rast||[]);$('#pnN5').textContent=R5.lista.length;$('#pnL5').innerHTML=R5.lista.slice(0,MAX).map(cardRast).join('')+(R5.lista.length>MAX?`<div class="pn-mais">+ ${R5.lista.length-MAX} envio(s)</div>`:'')||'<div class="pn-mais">—</div>';
+  if(R5.alerta.length)al.unshift(`${R5.alerta.length} envio(s) com problema/atraso: ${R5.alerta.slice(0,6).map(r=>r.numero).join(', ')}`);
   $('#pnAlertas').innerHTML=al.map(x=>`<span>⚠ ${esc(x)}</span>`).join('');
   const hc=PARAM_EMB.horaColeta;const el=$('#pnColeta');
   if(hc&&/^\d{2}:\d{2}$/.test(hc)){const [h,m]=hc.split(':').map(Number);const lim=new Date();lim.setHours(h,m,0,0);const falta=Math.round((lim-Date.now())/60000);
@@ -4019,6 +4059,67 @@ function codVolume(chave,v,t){return chave+String(v).padStart(3,'0')+String(t).p
 function lerCodVolume(raw){const d=onlyDig(raw);if(d.length!==50)return null;const ch=d.slice(0,44);if(!chaveValida(ch))return null;return {chave:ch,v:+d.slice(44,47),t:+d.slice(47,50)};}
 function volsEsperados(n){return +n.volumesEtiq||+n.volumes||1;}
 
+/* ================= RASTREAMENTO (status gravado pelo agente na nuvem) ================= */
+const RAST_ROT={postado:'Postado',transito:'Em trânsito',saiu:'Saiu para entrega',aguardando_retirada:'Aguardando retirada',problema:'Problema na entrega',critico:'Extravio / roubo / avaria',entregue:'Entregue',devolvido:'Devolvido',sem_dados:'Sem informação ainda',sem_consulta:'Sem consulta automática',sem_codigo:'Sem código de rastreio'};
+function rotuloRast(r){return r.status==='entregue'&&r.entregueMs?'Entregue '+fmtData(isoHoje(new Date(r.entregueMs))):(RAST_ROT[r.status]||r.statusTxt||r.status);}
+function rastAlertasAtivos(r){const res=new Set((r.resolvido&&r.resolvido.tipos)||[]);return (r.alertas||[]).filter(a=>!res.has(a.tipo));}
+function rastPainel(L){const vivos=L.filter(r=>!r.encerrado&&r.status!=='entregue');const alerta=vivos.filter(r=>r.alertaAtivo);
+  const lista=[...alerta,...vivos.filter(r=>!r.alertaAtivo).sort((a,b)=>(a.previsaoMs||9e15)-(b.previsaoMs||9e15))];return {lista,alerta};}
+function cardRast(r){const u=r.ultimoEvento,al=rastAlertasAtivos(r);
+  return `<div class="pn-card ${r.alertaAtivo?'pend':''} ${r.tipo==='correios'?'sedex':''}"><div class="l1"><span>NF ${esc(r.numero)}</span><span style="font-weight:500;font-size:15px">${r.previsaoMs?'prev. '+esc(fmtData(isoHoje(new Date(r.previsaoMs))).slice(0,5)):''}</span></div>
+    <div class="l2">${esc(r.cliente)} · ${esc(r.cidadeUf||'')}</div>
+    <div class="l3"><span class="tag ${r.alertaAtivo?'r':'b'}">${esc(RAST_ROT[r.status]||r.statusTxt||'')}</span>${al.slice(0,2).map(a=>`<span class="tag r">${esc({atraso:'ATRASO',parado:'PARADO',problema:'PROBLEMA',critico:'EXTRAVIO/AVARIA',devolvido:'DEVOLUÇÃO',retirada:'RETIRAR NA AGÊNCIA',sem_postagem:'SEM POSTAGEM',sem_codigo:'SEM CÓDIGO'}[a.tipo]||a.tipo)}</span>`).join('')}</div>
+    ${u?`<div class="l2" style="font-size:13px;margin-top:3px">${esc(u.desc).slice(0,70)}${u.local?' · '+esc(u.local):''}</div>`:''}</div>`;}
+let RAST={L:[],notas:[]};
+async function listarRastreio(){const area=$('#rastLista');area.innerHTML='<p class="muted">Carregando…</p>';
+  try{const desde=Date.now()-45*864e5;const [L,ns]=await Promise.all([DB.listarRastreios(desde),DB.listarNotas('')]);
+    const m={};L.forEach(r=>m[r.chave]=r);
+    // NFs expedidas que o agente ainda não consultou
+    ns.filter(n=>n.romaneioId&&(n.expedidoMs||0)>=desde&&!m[n.chave]).forEach(n=>{m[n.chave]={chave:n.chave,numero:n.numero,cliente:n.cliente.nome,cidadeUf:cidadeUf(n.endereco||{}),tipo:envioDe(n).tipo,transportadora:envioDe(n).tipo==='correios'?'SEDEX (Correios)':transpNome(n.transportadora),codigos:(n.etiqueta&&n.etiqueta.codigos)||[],expedidoMs:n.expedidoMs,status:'sem_dados',_pendente:true,recebToken:n.recebToken||null};});
+    RAST={L:Object.values(m).sort((a,b)=>(b.alertaAtivo?1:0)-(a.alertaAtivo?1:0)||(b.expedidoMs||0)-(a.expedidoMs||0)),notas:ns};
+    const ult=Math.max(0,...L.map(r=>r.consultadoMs||0));
+    $('#rastInfo').innerHTML=(INTEGR.rastreioUrl?'':'⚠ Agente de rastreio ainda não configurado (Configurações › Agente de rastreio). ')+(ult?`Última consulta do agente: <b>${fmtDataHora(ult)}</b> · consulta automática a cada 2 h (7h–20h).`:'O agente ainda não fez nenhuma consulta.');
+    renderRastreio();}
+  catch(e){area.innerHTML=`<div class="feedback err" style="display:block">Erro: ${esc(traduzErro(e))}</div>`;}}
+function renderRastreio(){const f=$('#rastFiltro').value,b=$('#rastBusca').value.trim().toUpperCase();
+  let L=RAST.L.filter(r=>f==='todos'||(f==='alerta'?r.alertaAtivo:f==='entregue'?r.status==='entregue':f==='transito'?!r.encerrado&&!['entregue'].includes(r.status)&&!r.alertaAtivo:!r.encerrado));
+  if(b)L=L.filter(r=>[r.numero,r.cliente,r.cidadeUf,(r.codigos||[]).join(' ')].join(' ').toUpperCase().includes(b));
+  const T=RAST.L.filter(r=>!r.encerrado),c=k=>T.filter(k).length;
+  $('#rastStats').innerHTML=`<div class="stats"><div class="stat"><b>${T.length}</b><span>Em acompanhamento</span></div><div class="stat"><b style="color:${c(r=>r.alertaAtivo)?'var(--err)':'inherit'}">${c(r=>r.alertaAtivo)}</b><span>Com alerta</span></div>
+    <div class="stat"><b>${c(r=>['postado','transito','saiu'].includes(r.status)&&!r.alertaAtivo)}</b><span>Em trânsito no prazo</span></div><div class="stat"><b style="color:var(--ok)">${c(r=>r.status==='entregue')}</b><span>Entregues (aguardando confirmação)</span></div></div>`;
+  if(!L.length){$('#rastLista').innerHTML='<div class="empty">Nenhum envio neste filtro.</div>';return;}
+  $('#rastLista').innerHTML=`<table class="t"><thead><tr><th>NF</th><th>Cliente</th><th>Envio / código</th><th>Expedida</th><th>Previsão</th><th>Status</th><th>Último evento</th><th></th></tr></thead><tbody>
+    ${L.map(r=>{const u=r.ultimoEvento,al=rastAlertasAtivos(r),dias=r.expedidoMs?Math.floor((Date.now()-r.expedidoMs)/864e5):null;
+      return `<tr class="${r.alertaAtivo?'rs-alerta':''}"><td><b>${esc(r.numero)}</b></td><td>${esc(r.cliente)}<div class="small muted">${esc(r.cidadeUf||'')}</div></td>
+      <td>${esc(r.transportadora||'')}<div class="small mono">${esc((r.codigos||[]).join(' · ')||'—')}</div></td>
+      <td>${r.expedidoMs?fmtData(isoHoje(new Date(r.expedidoMs))):'—'}${dias!=null?`<div class="small muted">há ${dias} dia(s)</div>`:''}</td>
+      <td>${r.previsaoMs?fmtData(isoHoje(new Date(r.previsaoMs))):'—'}</td>
+      <td><span class="rs ${esc(r.status)}">${esc(rotuloRast(r))}</span>${r._pendente?'<div class="small muted">aguardando 1ª consulta</div>':''}${al.map(a=>`<div class="small" style="color:var(--err)">⚠ ${esc(a.txt)}</div>`).join('')}${r.resolvido&&r.resolvido.tipos&&r.resolvido.tipos.length?`<div class="small muted">✔ tratado por ${esc(r.resolvido.por||'')}</div>`:''}</td>
+      <td>${u?`${esc(u.desc)}<div class="small muted">${esc(u.local||'')}${u.destino?' → '+esc(u.destino):''} · ${fmtDataHora(u.ms)}</div>`:'<span class="muted">—</span>'}</td>
+      <td style="white-space:nowrap">${(r.eventos||[]).length?`<button class="btn sec sm" data-rhist="${esc(r.chave)}">Histórico</button> `:''}${r.alertaAtivo?`<button class="btn sec sm" data-rres="${esc(r.chave)}">Marcar tratado</button> `:''}${r.status==='entregue'?`<button class="btn sm" data-wa="${esc(r.chave)}" title="Pedir confirmação do recebimento">📲</button>`:''}</td></tr>`;}).join('')}</tbody></table>`;}
+$('#rastFiltro').onchange=renderRastreio;$('#rastBusca').addEventListener('input',renderRastreio);$('#btnRastAtualizar').onclick=listarRastreio;
+$('#rastLista').addEventListener('click',async e=>{const h=e.target.closest('[data-rhist]');if(h){const r=RAST.L.find(x=>x.chave===h.dataset.rhist);if(!r)return;
+    return dialogo({titulo:`Rastreio · NF ${r.numero} · ${r.cliente}`,html:`<p class="small">${esc(r.transportadora)} · ${esc((r.codigos||[]).join(', '))}</p><table class="t"><tbody>${(r.eventos||[]).map(v=>`<tr><td style="white-space:nowrap">${fmtDataHora(v.ms)}</td><td>${esc(v.desc)}<div class="small muted">${esc(v.local||'')}${v.destino?' → '+esc(v.destino):''}${v.codigoObjeto&&(r.codigos||[]).length>1?' · '+esc(v.codigoObjeto):''}</div></td></tr>`).join('')}</tbody></table>`,botoes:[{txt:'Fechar',val:true}]});}
+  const rr=e.target.closest('[data-rres]');if(rr){const r=RAST.L.find(x=>x.chave===rr.dataset.rres);if(!r)return;const al=rastAlertasAtivos(r);
+    const obs=await dialogo({titulo:`Marcar alerta como tratado · NF ${r.numero}`,html:`<ul>${al.map(a=>`<li>${esc(a.txt)}</li>`).join('')}</ul><label class="f">O que foi feito<textarea id="dlgRes" placeholder="Ex.: falei com o cliente, ele vai retirar na agência amanhã"></textarea></label>`,
+      botoes:[{txt:'Cancelar',val:null,cls:'sec'},{txt:'Marcar tratado',val:bg=>{const t=bg.querySelector('#dlgRes').value.trim();if(t.length<3){toast('Descreva o que foi feito.','erro');return undefined;}return t;}}]});
+    if(!obs)return;try{await DB.resolverRastreio(r.chave,{tipos:al.map(a=>a.tipo),por:USER.nome,porUid:USER.uid,ms:Date.now(),obs:obs.slice(0,500)});toast('Alerta marcado como tratado.','ok');listarRastreio();}catch(er){toast('Erro: '+traduzErro(er),'erro');}return;}
+  const w=e.target.closest('[data-wa]');if(w)return enviarLinkWhats(w.dataset.wa);});
+async function chamarRastreio(rota,corpo){const base=String(INTEGR.rastreioUrl||'').replace(/\/+$/,'');if(!base)throw new Error('agente de rastreio não configurado');
+  const tk=MODO_FIREBASE&&fauth.currentUser?await fauth.currentUser.getIdToken():'';
+  const r=await fetch(base+rota,{method:corpo?'POST':'GET',headers:{'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:corpo?JSON.stringify(corpo):undefined});
+  let d={};try{d=await r.json();}catch(e){}if(!r.ok)throw new Error(d.erro||('erro '+r.status));return d;}
+$('#btnRastAgora').onclick=async()=>{const b=$('#btnRastAgora');b.disabled=true;b.textContent='Consultando…';
+  try{const r=await chamarRastreio('/rodar',{});toast(`Consulta feita: ${r.consultas} código(s), ${r.gravadas} atualizado(s)${r.alertasNovos?`, ${r.alertasNovos} alerta(s) novo(s)`:''}${r.erroCorreios?' · Correios: '+r.erroCorreios:''}.`,r.erroCorreios?'erro':'ok');listarRastreio();}
+  catch(e){toast('Não foi possível consultar agora: '+e.message,'erro');}finally{b.disabled=false;b.textContent='Consultar agora';}};
+$('#btnRastSalvar').onclick=async()=>{if(!isGestor())return;const u=$('#cfgRastUrl').value.trim().replace(/\/+$/,'');
+  if(u&&!/^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(u))return toast('Endereço inválido (precisa começar com https://).','erro');
+  try{await DB.salvarIntegracoes({...INTEGR,rastreioUrl:u,atualizadoPor:USER.nome,atualizadoMs:Date.now()});INTEGR.rastreioUrl=u;toast(u?'Agente de rastreio salvo.':'Agente desligado.','ok');}catch(e){toast('Erro: '+traduzErro(e),'erro');}};
+$('#btnRastTeste').onclick=async()=>{const u=$('#cfgRastUrl').value.trim().replace(/\/+$/,'');if(!u)return toast('Informe o endereço.','erro');
+  try{const d=await (await fetch(u+'/saude')).json();const falta=[!d.agente&&'login do agente',!d.correios&&'acesso dos Correios',!d.email&&'e-mail (opcional)'].filter(Boolean);
+    toast(d.ok?(falta.length?'Agente OK. Falta configurar: '+falta.join(', ')+'.':'Agente OK e tudo configurado.'):'Resposta inesperada.',d.ok&&!falta.filter(x=>!/opcional/.test(x)).length?'ok':'erro');}
+  catch(e){toast('Não consegui falar com o agente: '+e.message,'erro');}};
+
 /* ================= CONFIRMAÇÃO DE RECEBIMENTO (QR único por NF) ================= */
 const PROBS={avaria:'Caixa avariada / violada',falta:'Faltou item',errado:'Veio item errado',danificado:'Produto danificado ou vencido'};
 function gerarToken(){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,x=>c[x%c.length]).join('');}
@@ -4032,12 +4133,13 @@ async function garantirReceb(n){if(!n||n.recebToken)return n;
     itens:(n.itens||[]).slice(0,60).map(i=>({n:+i.n||0,xProd:String(i.xProd||'').slice(0,120),qtd:Math.round(+i.qCom||0)})),criadoMs:Date.now()};
   try{const t=await DB.criarReceb(n.chave,token,pub);return {...n,recebToken:t};}catch(e){console.warn('link de recebimento',e);return n;}}
 function mapaReceb(lista){const m={};(lista||[]).forEach(r=>{(m[r.token]=m[r.token]||[]).push(r);});Object.values(m).forEach(a=>a.sort((x,y)=>x.criadoMs-y.criadoMs));return m;}
-function prazoReceb(n){const base=n.expedidoMs||n.conferenciaMs||0;return base?base+(+PARAM_EMB.recebDias||10)*864e5:0;}
+function prazoReceb(n){if(n._entregueMs)return n._entregueMs+7*864e5;const base=n.expedidoMs||n.conferenciaMs||0;return base?base+(+PARAM_EMB.recebDias||10)*864e5:0;}
 function statusReceb(n,rs){rs=rs||[];if(!n.recebToken)return null;
   const prob=rs.filter(r=>r.tipo==='problema'),est=rs.filter(r=>r.estrelas).map(r=>+r.estrelas),med=est.length?est.reduce((a,b)=>a+b,0)/est.length:null;
   if(prob.length)return {k:'problema',txt:'⚠ Ocorrência no recebimento',cls:'err',med,rs};
   if(rs.length)return {k:'ok',txt:'✔ Recebido'+(med?' · '+'★'.repeat(Math.round(med)):''),cls:'ok',med,rs};
   const p=prazoReceb(n);if(n.expedidoMs&&p&&Date.now()>p)return {k:'sem',txt:'Entregue sem manifestação',cls:'',med:null,rs};
+  if(n._entregueMs)return {k:'aguardando',txt:'Entregue: pedir confirmação 📲',cls:'warn',med:null,rs};
   return {k:'aguardando',txt:n.expedidoMs?'Aguardando confirmação':'Link pronto (QR na etiqueta)',cls:'warn',med:null,rs};}
 function celReceb(n,rs){const s=statusReceb(n,rs);
   if(!s)return n.conferida?` <button class="btn sec sm" data-wa="${esc(n.chave)}" title="Gerar o link de confirmação e enviar ao cliente pelo WhatsApp">📲</button>`:'';
